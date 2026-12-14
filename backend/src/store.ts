@@ -89,6 +89,8 @@ export function createSqliteStore(databasePath: string): MeetingTypeStore {
   const selectAllMeetings = db.prepare(
     'SELECT id, meeting_type_id, start, end, guest_name, guest_email FROM meetings ORDER BY id',
   )
+  /** Полуоткрытые интервалы `[start, end)`: пересечение — когда начала и концы строго перекрываются. */
+  const selectOverlapping = db.prepare('SELECT id FROM meetings WHERE start < ? AND end > ?')
 
   const toStoredMeeting = (row: Record<string, SQLOutputValue>): StoredMeeting => ({
     id: Number(row.id),
@@ -115,14 +117,27 @@ export function createSqliteStore(databasePath: string): MeetingTypeStore {
     },
 
     async createMeeting(input) {
-      const result = insertMeeting.run(
-        input.meetingTypeId,
-        input.start,
-        input.end,
-        input.guestName,
-        input.guestEmail,
-      )
-      return { id: Number(result.lastInsertRowid), ...input }
+      // ADR-0002: транзакция записи открыта ДО проверки пересечений —
+      // одновременные запросы не дают двойного бронирования.
+      db.exec('BEGIN IMMEDIATE')
+      let inserted = false
+      try {
+        const overlapping = selectOverlapping.get(input.end, input.start)
+        if (overlapping !== undefined) {
+          return null
+        }
+        const result = insertMeeting.run(
+          input.meetingTypeId,
+          input.start,
+          input.end,
+          input.guestName,
+          input.guestEmail,
+        )
+        inserted = true
+        return { id: Number(result.lastInsertRowid), ...input }
+      } finally {
+        db.exec(inserted ? 'COMMIT' : 'ROLLBACK')
+      }
     },
 
     async listMeetings() {

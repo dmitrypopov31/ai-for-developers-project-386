@@ -181,4 +181,71 @@ describe('meetings API', () => {
     const error = (await response.json()) as { message: unknown }
     expect(typeof error.message).toBe('string')
   })
+
+  describe('overlap is forbidden across meetings of all types', () => {
+    it('rejects a partial overlap with 409 and a human-readable message', async () => {
+      await book(consult.id, day(17, '10:00:00'))
+
+      const { response, error } = await book(talk.id, day(17, '10:30:00'))
+
+      expect(response.status).toBe(409)
+      expect(error?.message).toBe('Это время уже занято')
+    })
+
+    it('rejects a meeting fully contained in an existing one', async () => {
+      await book(consult.id, day(17, '13:00:00'))
+
+      const { response } = await book(express.id, day(17, '13:15:00'))
+
+      expect(response.status).toBe(409)
+    })
+
+    it('rejects an overlap between meetings of different types', async () => {
+      await book(talk.id, day(17, '15:00:00'))
+
+      const { response } = await book(consult.id, day(17, '15:15:00'))
+
+      expect(response.status).toBe(409)
+    })
+
+    it('allows a meeting starting right after an existing one', async () => {
+      await book(talk.id, day(18, '12:00:00'))
+
+      const { response } = await book(talk.id, day(18, '12:30:00'))
+
+      expect(response.status).toBe(201)
+    })
+
+    it('allows a meeting ending right before an existing one', async () => {
+      await book(talk.id, day(18, '14:00:00'))
+
+      const { response } = await book(talk.id, day(18, '13:30:00'))
+
+      expect(response.status).toBe(201)
+    })
+  })
+
+  describe('concurrent requests never double-book', () => {
+    it('two parallel requests on overlapping intervals of different types: exactly one wins', async () => {
+      const results = await Promise.all([
+        book(consult.id, day(19, '09:00:00')),
+        book(talk.id, day(19, '09:00:00')),
+      ])
+
+      const statuses = results.map(({ response }) => response.status).sort()
+      expect(statuses).toEqual([201, 409])
+    })
+
+    it('eight parallel requests on the same interval: one 201, seven 409, one meeting in the DB', async () => {
+      const results = await Promise.all(
+        Array.from({ length: 8 }, () => book(talk.id, day(20, '09:00:00'))),
+      )
+
+      const statuses = results.map(({ response }) => response.status).sort()
+      expect(statuses).toEqual([201, 409, 409, 409, 409, 409, 409, 409])
+
+      const meetings = await store.listMeetings()
+      expect(meetings.filter((meeting) => meeting.start === day(20, '09:00:00'))).toHaveLength(1)
+    })
+  })
 })
