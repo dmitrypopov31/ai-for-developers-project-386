@@ -1,7 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { describe, expect, it, vi } from 'vitest'
-import { listMeetingTypes } from '@call-calendar/api'
+import { listMeetingTypes, listMeetings } from '@call-calendar/api'
 import OwnerPage from './OwnerPage'
 
 vi.mock('@call-calendar/api', () => ({
@@ -41,5 +41,48 @@ describe('Страница Владельца', () => {
     expect(screen.getByText('30 мин')).toBeTruthy()
     expect(screen.getByText('Консультация')).toBeTruthy()
     expect(screen.getByText('60 мин')).toBeTruthy()
+  })
+
+  it('показывает предстоящие Встречи с Типом, интервалом и Гостем', async () => {
+    vi.mocked(listMeetings).mockResolvedValue({
+      data: [
+        {
+          id: 1,
+          meetingType: { id: 1, title: 'Знакомство', durationMinutes: 30 },
+          start: '2026-12-15T09:00:00Z',
+          end: '2026-12-15T09:30:00Z',
+          guestName: 'Иван',
+          guestEmail: 'ivan@example.com',
+        },
+        {
+          id: 2,
+          meetingType: { id: 2, title: 'Консультация', durationMinutes: 15 },
+          start: '2026-12-15T10:00:00Z',
+          end: '2026-12-15T10:15:00Z',
+          guestName: 'Мария',
+          guestEmail: 'maria@example.com',
+        },
+      ],
+    })
+
+    render(
+      <MemoryRouter>
+        <OwnerPage />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText('Знакомство')).toBeTruthy()
+    const first = screen.getByText(
+      '2026-12-15T09:00:00Z – 2026-12-15T09:30:00Z',
+    )
+    const second = screen.getByText(
+      '2026-12-15T10:00:00Z – 2026-12-15T10:15:00Z',
+    )
+    expect(first).toBeTruthy()
+    expect(
+      first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
+    ).toBeTruthy()
+    expect(screen.getByText('Иван, ivan@example.com')).toBeTruthy()
+    expect(screen.getByText('Мария, maria@example.com')).toBeTruthy()
   })
 })
