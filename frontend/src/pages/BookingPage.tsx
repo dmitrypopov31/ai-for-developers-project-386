@@ -27,15 +27,18 @@ export default function BookingPage() {
   const [booked, setBooked] = useState<Meeting | null>(null)
   const [alert, setAlert] = useState<string | null>(null)
   const [reloadSlots, setReloadSlots] = useState(0)
+  const [catalogLoaded, setCatalogLoaded] = useState(false)
 
   useEffect(() => {
     let cancelled = false
 
     listMeetingTypes().then(({ data }) => {
-      if (!cancelled && data && data.length > 0) {
+      if (cancelled) return
+      if (data && data.length > 0) {
         setTypes(data)
         setSelectedType(data[0])
       }
+      setCatalogLoaded(true)
     })
 
     return () => {
@@ -104,6 +107,9 @@ export default function BookingPage() {
   return (
     <main className="container">
       <h1>Страница записи</h1>
+      {catalogLoaded && types.length === 0 && (
+        <p className="bk-empty">Пока нет типов встреч — загляните позже</p>
+      )}
       <div className="bk-types">
         {types.map((type) => (
           <button

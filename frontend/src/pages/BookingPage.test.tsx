@@ -105,6 +105,20 @@ describe('Страница записи', () => {
     })
   })
 
+  it('подсказывает заглянуть позже, когда Каталог пуст', async () => {
+    vi.mocked(listMeetingTypes).mockResolvedValue({ data: [], error: undefined })
+
+    render(
+      <MemoryRouter>
+        <BookingPage />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText('Пока нет типов встреч — загляните позже')).toBeTruthy()
+    // Календарь не появляется: Тип не выбран, Слоты запрашивать не из чего.
+    expect(screen.queryByRole('button', { name: 'Предыдущий день' })).toBeNull()
+  })
+
   it('рисует сетку 15 минут: свободные ячейки кликабельны, занятые закрашены, не помещающиеся приглушены', async () => {
     render(
       <MemoryRouter>
