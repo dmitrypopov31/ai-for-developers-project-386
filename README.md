@@ -90,10 +90,10 @@ cd ai-for-developers-project-386
 mise install
 
 # Установить зависимости всех workspace (backend, frontend, packages/api)
-npm ci
+mise exec -- npm ci
 
 # Установить Git-хуки (pre-commit, pre-push)
-hk install --mise
+mise exec -- hk install --mise
 ```
 
 Требуется Node.js 24.19.0 и npm 11.17.0 (ставятся автоматически через `mise install`).
@@ -102,16 +102,16 @@ hk install --mise
 
 ```bash
 # Бэкенд — Fastify на http://localhost:8080
-npm run dev:backend
+mise exec -- npm run dev:backend
 
 # Фронтенд — Vite на http://localhost:5173 (проксирует /api на бэкенд)
-npm run dev:frontend
+mise exec -- npm run dev:frontend
 
 # Сборка фронтенда
-npm run build
+mise exec -- npm run build
 
 # Регенерация OpenAPI из TypeSpec и Fetch SDK из OpenAPI
-npm run generate
+mise run generate
 
 # Полная проверка: генерация, линтер, типы, тесты
 mise run check
