@@ -1,4 +1,5 @@
 import Fastify, { type FastifyInstance } from 'fastify'
+import { computeFreeSlots, dayRange, isWithinBookingWindow, parseDateParam } from './slots.ts'
 import { createSqliteStore, type MeetingTypeStore, type NewMeetingType } from './store.ts'
 
 /** Часы: «сейчас». Подставляются тестами для детерминированности. */
@@ -68,6 +69,35 @@ export function buildServer(deps: Partial<ServerDeps> = {}): FastifyInstance {
   })
 
   server.get('/api/meeting-types', async () => resolved.store.listMeetingTypes())
+
+  server.get('/api/meeting-types/:id/slots', async (request, reply) => {
+    const { id } = request.params as Record<string, string>
+    const typeId = Number(id)
+    if (!Number.isInteger(typeId)) {
+      return await reply.code(404).send({ message: 'Тип встречи не найден' })
+    }
+
+    const type = await resolved.store.getMeetingType(typeId)
+    if (type === null) {
+      return await reply.code(404).send({ message: 'Тип встречи не найден' })
+    }
+
+    const date = (request.query as Record<string, unknown>).date
+    const parsedDate = parseDateParam(date)
+    if (!parsedDate.ok) {
+      return await reply.code(422).send({ message: parsedDate.message })
+    }
+    if (!isWithinBookingWindow(parsedDate.dateStartMs, resolved.now())) {
+      return await reply.code(422).send({
+        message: 'Дата должна быть в окне записи: от завтрашнего дня до сегодня плюс 14 дней',
+      })
+    }
+
+    const { fromIso, toIso } = dayRange(parsedDate.dateStartMs)
+    const busy = await resolved.store.listMeetingsInRange(fromIso, toIso)
+
+    return { slots: computeFreeSlots(parsedDate.dateStartMs, type.durationMinutes, busy) }
+  })
 
   server.addHook('onClose', () => {
     resolved.store.close()
