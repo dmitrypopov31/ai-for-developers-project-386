@@ -8,6 +8,20 @@
   color: #6b7280;
 }
 
+.cta {
+  display: inline-block;
+  margin: 0 0 2rem;
+  padding: 0.75rem 1.5rem;
+  border-radius: 0.5rem;
+  background: #2563eb;
+  color: #fff;
+  text-decoration: none;
+}
+
+.cta:hover {
+  background: #1d4ed8;
+}
+
 .health {
   display: inline-block;
   padding: 0.5rem 1rem;
