@@ -1,3 +1,5 @@
+import { mkdirSync } from 'node:fs'
+import { dirname } from 'node:path'
 import { DatabaseSync, type SQLOutputValue } from 'node:sqlite'
 
 /** Тип встречи — формат звонка из каталога. */
@@ -106,6 +108,8 @@ const toMeeting = (row: Record<string, SQLOutputValue>): Meeting => ({
 
 /** SQLite-хранилище на встроенном драйвере node:sqlite. */
 export function createSqliteStore(databasePath: string): MeetingTypeStore {
+  // Каталог создаётся при необходимости: в контейнере DATABASE_PATH указывает в том.
+  mkdirSync(dirname(databasePath), { recursive: true })
   const db = new DatabaseSync(databasePath)
   db.exec(schema)
 
