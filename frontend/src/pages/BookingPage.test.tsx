@@ -296,4 +296,49 @@ describe('Страница записи', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Записать ещё' }))
     expect(screen.queryByRole('heading', { level: 2, name: 'Вы записаны!' })).toBeNull()
   })
+
+  it('при конфликте 409 показывает понятное сообщение и перерисовывает календарь', async () => {
+    render(
+      <MemoryRouter>
+        <BookingPage />
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '10:00' }).hasAttribute('disabled')).toBe(false)
+    })
+
+    // «Кто-то другой» занимает 10:00, пока Гость заполнял форму
+    setDay('2026-12-15', 1, [570, 585, 1020, 1035, 1050])
+    vi.mocked(createMeeting).mockResolvedValueOnce({
+      data: undefined,
+      error: { message: 'Это время уже занято' },
+      response: new Response(null, { status: 409 }),
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: '10:00' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Записаться' }))
+    fireEvent.change(screen.getByLabelText('Имя'), { target: { value: 'Мария' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'maria@example.com' } })
+    fireEvent.click(screen.getByRole('button', { name: 'Записаться' }))
+
+    // понятное сообщение о конфликте
+    expect(await screen.findByRole('alert')).toBeTruthy()
+    expect(screen.getByText('Это время уже занято. Выберите другой слот')).toBeTruthy()
+
+    // модальное окно закрыто, выделение сброшено
+    expect(screen.queryByRole('dialog')).toBeNull()
+    expect(screen.queryByText('10:00–10:30')).toBeNull()
+
+    // календарь перерисован: 10:00 теперь занят, 09:30 остался свободен
+    await waitFor(() => {
+      const ten = screen.getByRole('button', { name: '10:00' })
+      expect(ten.hasAttribute('disabled')).toBe(true)
+      expect(ten.className).toContain('bk-busy')
+    })
+    expect(screen.getByRole('button', { name: '09:30' }).hasAttribute('disabled')).toBe(false)
+
+    // Слоты перезапрошены
+    expect(listMeetingTypeSlots).toHaveBeenCalledTimes(2)
+  })
 })

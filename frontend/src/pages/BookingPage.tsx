@@ -25,6 +25,8 @@ export default function BookingPage() {
   const [selectedSlot, setSelectedSlot] = useState<string | null>(null)
   const [modalOpen, setModalOpen] = useState(false)
   const [booked, setBooked] = useState<Meeting | null>(null)
+  const [alert, setAlert] = useState<string | null>(null)
+  const [reloadSlots, setReloadSlots] = useState(0)
 
   useEffect(() => {
     let cancelled = false
@@ -56,22 +58,24 @@ export default function BookingPage() {
     return () => {
       cancelled = true
     }
-  }, [selectedType, dayIndex, days])
+  }, [selectedType, dayIndex, days, reloadSlots])
 
   const selectType = (type: MeetingType) => {
     setSelectedType(type)
     setSelectedSlot(null)
+    setAlert(null)
   }
 
   const changeDay = (delta: number) => {
     setDayIndex((i) => i + delta)
     setSelectedSlot(null)
+    setAlert(null)
   }
 
   const submitBooking = async (guestName: string, guestEmail: string) => {
     if (selectedType === null || selectedSlot === null) return
 
-    const { data } = await createMeeting({
+    const { data, error, response } = await createMeeting({
       body: {
         meetingTypeId: selectedType.id,
         start: selectedSlot,
@@ -80,11 +84,21 @@ export default function BookingPage() {
       },
     })
 
-    if (data === undefined) return
-
-    setBooked(data)
     setModalOpen(false)
     setSelectedSlot(null)
+
+    if (data !== undefined) {
+      setBooked(data)
+      return
+    }
+
+    if (response?.status === 409) {
+      setAlert('Это время уже занято. Выберите другой слот')
+      setReloadSlots((n) => n + 1)
+      return
+    }
+
+    setAlert(error?.message ?? 'Не удалось записаться')
   }
 
   return (
@@ -103,6 +117,11 @@ export default function BookingPage() {
           </button>
         ))}
       </div>
+      {alert !== null && (
+        <p className="bk-alert" role="alert">
+          {alert}
+        </p>
+      )}
       {selectedType !== null && (
         <>
           <div className="bk-day">
