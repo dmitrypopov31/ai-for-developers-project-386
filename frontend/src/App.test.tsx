@@ -6,6 +6,9 @@ import { AppRoutes } from './App'
 vi.mock('@call-calendar/api', () => ({
   client: { setConfig: vi.fn() },
   health: vi.fn().mockResolvedValue({ data: { status: 'ok' } }),
+  listMeetingTypes: vi.fn().mockResolvedValue({ data: [] }),
+  listMeetings: vi.fn().mockResolvedValue({ data: [] }),
+  createMeetingType: vi.fn(),
 }))
 
 describe('Маршруты приложения', () => {
