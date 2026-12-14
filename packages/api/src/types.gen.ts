@@ -4,8 +4,31 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+export type CreateMeetingType = {
+    title: string;
+    description?: string;
+    durationMinutes: number;
+};
+
 export type HealthStatus = {
     status: string;
+};
+
+/**
+ * Тип встречи — формат звонка, который Владелец предлагает Гостям.
+ */
+export type MeetingType = {
+    id: number;
+    title: string;
+    description: string | null;
+    durationMinutes: number;
+};
+
+/**
+ * Единая модель ошибки: человекочитаемое сообщение.
+ */
+export type ValidationError = {
+    message: string;
 };
 
 export type HealthData = {
@@ -23,3 +46,44 @@ export type HealthResponses = {
 };
 
 export type HealthResponse = HealthResponses[keyof HealthResponses];
+
+export type ListMeetingTypesData = {
+    body?: never;
+    path?: never;
+    query?: never;
+    url: '/api/meeting-types';
+};
+
+export type ListMeetingTypesResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: Array<MeetingType>;
+};
+
+export type ListMeetingTypesResponse = ListMeetingTypesResponses[keyof ListMeetingTypesResponses];
+
+export type CreateMeetingTypeData = {
+    body: CreateMeetingType;
+    path?: never;
+    query?: never;
+    url: '/api/meeting-types';
+};
+
+export type CreateMeetingTypeErrors = {
+    /**
+     * Единая модель ошибки: человекочитаемое сообщение.
+     */
+    422: ValidationError;
+};
+
+export type CreateMeetingTypeError = CreateMeetingTypeErrors[keyof CreateMeetingTypeErrors];
+
+export type CreateMeetingTypeResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: MeetingType;
+};
+
+export type CreateMeetingTypeResponse = CreateMeetingTypeResponses[keyof CreateMeetingTypeResponses];
