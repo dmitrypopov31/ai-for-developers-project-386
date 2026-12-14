@@ -63,6 +63,65 @@ namespace CallCalendar {
     message: string;
   }
 
+  /** Тип встречи внутри Встречи: данные, нужные Гостю и Владельцу. */
+  model MeetingTypeBrief {
+    id: int32;
+    title: string;
+    durationMinutes: int32;
+  }
+
+  /** Единая модель Встречи: подтверждение Гостя и список Владельца. `end` вычисляет сервер. */
+  model Meeting {
+    id: int32;
+    meetingType: MeetingTypeBrief;
+    start: utcDateTime;
+    end: utcDateTime;
+    guestName: string;
+    guestEmail: string;
+  }
+
+  /** Тело создания Встречи. Длительность и `end` сервер берёт из Типа встречи, а не из запроса. */
+  model CreateMeeting {
+    meetingTypeId: int32;
+
+    /** Полная ISO 8601 UTC-метка начала. */
+    start: utcDateTime;
+
+    @minLength(1)
+    @maxLength(100)
+    guestName: string;
+
+    @minLength(3)
+    @maxLength(254)
+    guestEmail: string;
+  }
+
+  /** 400 — неразобранный запрос. */
+  @error
+  model InvalidJsonError {
+    @statusCode statusCode: 400;
+    message: string;
+  }
+
+  /** 404 — несуществующий Тип встречи. */
+  @error
+  model MeetingTypeNotFound {
+    @statusCode statusCode: 404;
+    message: string;
+  }
+
+  /** 409 — занятый интервал. */
+  @error
+  model BusyIntervalError {
+    @statusCode statusCode: 409;
+    message: string;
+  }
+
+  model MeetingCreated {
+    @statusCode statusCode: 201;
+    ...Meeting;
+  }
+
   /** Свободные Слоты на дату: времена начала Встречи, полные ISO 8601 UTC-метки. */
   model MeetingTypeSlots {
     slots: string[];
@@ -75,4 +134,10 @@ namespace CallCalendar {
     @path id: int32,
     @query date: plainDate
   ): MeetingTypeSlots | NotFoundError | ValidationError;
+
+  @route("/meetings")
+  @post
+  op createMeeting(
+    @body body: CreateMeeting
+  ): MeetingCreated | InvalidJsonError | MeetingTypeNotFound | BusyIntervalError | ValidationError;
 }

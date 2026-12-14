@@ -25,6 +25,25 @@ export interface Meeting {
   guestEmail: string
 }
 
+/** Сохранённая Встреча. Данные Типа добавляет сервер: хранилище знает только его идентификатор. */
+export interface StoredMeeting {
+  id: number
+  meetingTypeId: number
+  start: string
+  end: string
+  guestName: string
+  guestEmail: string
+}
+
+/** Данные новой Встречи после валидации: интервал уже вычислен из длительности Типа. */
+export interface NewMeeting {
+  meetingTypeId: number
+  start: string
+  end: string
+  guestName: string
+  guestEmail: string
+}
+
 /** Хранилище: единственный источник Types и Встреч для фабрики сервера. */
 export interface MeetingTypeStore {
   createMeetingType(input: NewMeetingType): Promise<MeetingType>
@@ -33,6 +52,8 @@ export interface MeetingTypeStore {
 
   /** Встречи, пересекающие полуоткрытый интервал [from, to); примыкание не считается. */
   listMeetingsInRange(from: string, to: string): Promise<Meeting[]>
+  createMeeting(input: NewMeeting): Promise<StoredMeeting | null>
+  listMeetings(): Promise<StoredMeeting[]>
   close(): void
 }
 
@@ -42,10 +63,8 @@ const schema = `
     title TEXT NOT NULL,
     description TEXT,
     duration_minutes INTEGER NOT NULL
-  )
-`
+  );
 
-const meetingsSchema = `
   CREATE TABLE IF NOT EXISTS meetings (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     meeting_type_id INTEGER NOT NULL,
@@ -76,7 +95,6 @@ const toMeeting = (row: Record<string, SQLOutputValue>): Meeting => ({
 export function createSqliteStore(databasePath: string): MeetingTypeStore {
   const db = new DatabaseSync(databasePath)
   db.exec(schema)
-  db.exec(meetingsSchema)
 
   const insert = db.prepare(
     'INSERT INTO meeting_types (title, description, duration_minutes) VALUES (?, ?, ?)',
@@ -90,6 +108,23 @@ export function createSqliteStore(databasePath: string): MeetingTypeStore {
   const selectMeetingsInRange = db.prepare(
     'SELECT id, meeting_type_id, start, end, guest_name, guest_email FROM meetings WHERE start < @to AND end > @from ORDER BY start',
   )
+  const insertMeeting = db.prepare(
+    'INSERT INTO meetings (meeting_type_id, start, end, guest_name, guest_email) VALUES (?, ?, ?, ?, ?)',
+  )
+  const selectAllMeetings = db.prepare(
+    'SELECT id, meeting_type_id, start, end, guest_name, guest_email FROM meetings ORDER BY id',
+  )
+  /** Полуоткрытые интервалы `[start, end)`: пересечение — когда начала и концы строго перекрываются. */
+  const selectOverlapping = db.prepare('SELECT id FROM meetings WHERE start < ? AND end > ?')
+
+  const toStoredMeeting = (row: Record<string, SQLOutputValue>): StoredMeeting => ({
+    id: Number(row.id),
+    meetingTypeId: Number(row.meeting_type_id),
+    start: String(row.start),
+    end: String(row.end),
+    guestName: String(row.guest_name),
+    guestEmail: String(row.guest_email),
+  })
 
   return {
     async createMeetingType(input) {
@@ -108,6 +143,34 @@ export function createSqliteStore(databasePath: string): MeetingTypeStore {
 
     async listMeetingsInRange(from, to) {
       return selectMeetingsInRange.all({ from, to }).map(toMeeting)
+    },
+
+    async createMeeting(input) {
+      // ADR-0002: транзакция записи открыта ДО проверки пересечений —
+      // одновременные запросы не дают двойного бронирования.
+      db.exec('BEGIN IMMEDIATE')
+      let inserted = false
+      try {
+        const overlapping = selectOverlapping.get(input.end, input.start)
+        if (overlapping !== undefined) {
+          return null
+        }
+        const result = insertMeeting.run(
+          input.meetingTypeId,
+          input.start,
+          input.end,
+          input.guestName,
+          input.guestEmail,
+        )
+        inserted = true
+        return { id: Number(result.lastInsertRowid), ...input }
+      } finally {
+        db.exec(inserted ? 'COMMIT' : 'ROLLBACK')
+      }
+    },
+
+    async listMeetings() {
+      return selectAllMeetings.all().map(toStoredMeeting)
     },
 
     close() {

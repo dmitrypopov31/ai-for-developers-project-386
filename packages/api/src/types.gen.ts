@@ -4,6 +4,26 @@ export type ClientOptions = {
     baseUrl: `${string}://${string}` | (string & {});
 };
 
+/**
+ * 409 — занятый интервал.
+ */
+export type BusyIntervalError = {
+    message: string;
+};
+
+/**
+ * Тело создания Встречи. Длительность и `end` сервер берёт из Типа встречи, а не из запроса.
+ */
+export type CreateMeeting = {
+    meetingTypeId: number;
+    /**
+     * Полная ISO 8601 UTC-метка начала.
+     */
+    start: string;
+    guestName: string;
+    guestEmail: string;
+};
+
 export type CreateMeetingType = {
     title: string;
     description?: string;
@@ -15,6 +35,25 @@ export type HealthStatus = {
 };
 
 /**
+ * 400 — неразобранный запрос.
+ */
+export type InvalidJsonError = {
+    message: string;
+};
+
+/**
+ * Единая модель Встречи: подтверждение Гостя и список Владельца. `end` вычисляет сервер.
+ */
+export type Meeting = {
+    id: number;
+    meetingType: MeetingTypeBrief;
+    start: string;
+    end: string;
+    guestName: string;
+    guestEmail: string;
+};
+
+/**
  * Тип встречи — формат звонка, который Владелец предлагает Гостям.
  */
 export type MeetingType = {
@@ -22,6 +61,22 @@ export type MeetingType = {
     title: string;
     description: string | null;
     durationMinutes: number;
+};
+
+/**
+ * Тип встречи внутри Встречи: данные, нужные Гостю и Владельцу.
+ */
+export type MeetingTypeBrief = {
+    id: number;
+    title: string;
+    durationMinutes: number;
+};
+
+/**
+ * 404 — несуществующий Тип встречи.
+ */
+export type MeetingTypeNotFound = {
+    message: string;
 };
 
 /**
@@ -134,3 +189,40 @@ export type ListMeetingTypeSlotsResponses = {
 };
 
 export type ListMeetingTypeSlotsResponse = ListMeetingTypeSlotsResponses[keyof ListMeetingTypeSlotsResponses];
+
+export type CreateMeetingData = {
+    body: CreateMeeting;
+    path?: never;
+    query?: never;
+    url: '/api/meetings';
+};
+
+export type CreateMeetingErrors = {
+    /**
+     * 400 — неразобранный запрос.
+     */
+    400: InvalidJsonError;
+    /**
+     * 404 — несуществующий Тип встречи.
+     */
+    404: MeetingTypeNotFound;
+    /**
+     * 409 — занятый интервал.
+     */
+    409: BusyIntervalError;
+    /**
+     * Единая модель ошибки: человекочитаемое сообщение.
+     */
+    422: ValidationError;
+};
+
+export type CreateMeetingError = CreateMeetingErrors[keyof CreateMeetingErrors];
+
+export type CreateMeetingResponses = {
+    /**
+     * The request has succeeded and a new resource has been created as a result.
+     */
+    201: Meeting;
+};
+
+export type CreateMeetingResponse = CreateMeetingResponses[keyof CreateMeetingResponses];
