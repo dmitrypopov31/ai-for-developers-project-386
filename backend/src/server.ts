@@ -1,6 +1,14 @@
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify'
 import fastifyStatic from '@fastify/static'
 import { existsSync, statSync } from 'node:fs'
+import {
+  BOOKING_WINDOW_DAYS,
+  MS_PER_DAY,
+  MS_PER_MINUTE,
+  SLOT_STEP_MINUTES,
+  WORK_DAY_END_MINUTES,
+  WORK_DAY_START_MINUTES,
+} from './booking-rules.ts'
 import { computeFreeSlots, dayRange, isWithinBookingWindow, parseDateParam } from './slots.ts'
 import { createSqliteStore, type MeetingTypeStore, type NewMeetingType } from './store.ts'
 
@@ -57,12 +65,7 @@ type ParsedMeetingInput = { ok: true; value: MeetingInput } | { ok: false; messa
 
 const ISO_UTC_PATTERN = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2}(?:\.\d{1,3})?Z$/
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-const MS_PER_DAY = 86_400_000
-const MS_PER_MINUTE = 60_000
-const WORK_DAY_START_MINUTES = 9 * 60
-const WORK_DAY_END_MINUTES = 18 * 60
-const BOOKING_WINDOW_LAST_DAY = 14
-const SLOT_STEP_MS = 15 * MS_PER_MINUTE
+const SLOT_STEP_MS = SLOT_STEP_MINUTES * MS_PER_MINUTE
 const MAX_GUEST_NAME_LENGTH = 100
 const MIN_EMAIL_LENGTH = 3
 const MAX_EMAIL_LENGTH = 254
@@ -117,13 +120,10 @@ const utcDayStart = (date: Date): number =>
 function checkMeetingTime(start: Date, durationMinutes: number, now: Date): string | null {
   const todayMs = utcDayStart(now)
   const tomorrowMs = todayMs + MS_PER_DAY
-  const windowEndMs = todayMs + BOOKING_WINDOW_LAST_DAY * MS_PER_DAY
+  const windowEndMs = todayMs + BOOKING_WINDOW_DAYS * MS_PER_DAY
 
   const startDayMs = utcDayStart(start)
-  if (startDayMs < tomorrowMs) {
-    return 'Дата встречи должна быть в окне от завтрашнего дня до 14 дней вперёд'
-  }
-  if (startDayMs > windowEndMs) {
+  if (startDayMs < tomorrowMs || startDayMs > windowEndMs) {
     return 'Дата встречи должна быть в окне от завтрашнего дня до 14 дней вперёд'
   }
 
