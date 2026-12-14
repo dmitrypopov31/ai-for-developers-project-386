@@ -1,4 +1,6 @@
 import Fastify, { type FastifyError, type FastifyInstance } from 'fastify'
+import fastifyStatic from '@fastify/static'
+import { existsSync, statSync } from 'node:fs'
 import { computeFreeSlots, dayRange, isWithinBookingWindow, parseDateParam } from './slots.ts'
 import { createSqliteStore, type MeetingTypeStore, type NewMeetingType } from './store.ts'
 
@@ -245,6 +247,25 @@ export function buildServer(deps: Partial<ServerDeps> = {}): FastifyInstance {
   server.addHook('onClose', () => {
     resolved.store.close()
   })
+
+  /**
+   * Раздача собранного фронтенда в Docker: включается переменной STATIC_DIR с путём
+   * к `frontend/dist`. Без переменной поведение не меняется — тесты и dev её не задают.
+   */
+  const staticDir = process.env.STATIC_DIR
+  if (staticDir !== undefined) {
+    if (!existsSync(staticDir) || !statSync(staticDir).isDirectory()) {
+      throw new Error(`STATIC_DIR указывает на несуществующий каталог: ${staticDir}`)
+    }
+    server.register(fastifyStatic, { root: staticDir })
+    /** SPA-фолбэк: существующие файлы отдаёт @fastify/static, остальное вне /api — index.html. */
+    server.setNotFoundHandler((request, reply) => {
+      if (request.url.startsWith('/api') || request.method !== 'GET') {
+        return reply.code(404).send({ message: 'Не найдено' })
+      }
+      return reply.sendFile('index.html')
+    })
+  }
 
   return server
 }
