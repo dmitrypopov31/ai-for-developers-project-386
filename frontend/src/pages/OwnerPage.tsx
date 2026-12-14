@@ -8,6 +8,7 @@ import {
   type Meeting,
   type MeetingType,
 } from '@call-calendar/api'
+import { dayInfoFromIso, intervalLabel, isoMinutes } from './booking/time'
 
 client.setConfig({ baseUrl: window.location.origin })
 
@@ -144,7 +145,9 @@ export default function OwnerPage() {
             <li key={meeting.id}>
               <h3>{meeting.meetingType.title}</h3>
               <p>
-                {meeting.start} – {meeting.end}
+                {/* Интервал в формате Гостя (UTC): день недели, дата и время начала–конца. */}
+                {dayInfoFromIso(meeting.start).weekday}, {dayInfoFromIso(meeting.start).label} ·{' '}
+                {intervalLabel(isoMinutes(meeting.start), meeting.meetingType.durationMinutes)}
               </p>
               <p>
                 {meeting.guestName}, {meeting.guestEmail}

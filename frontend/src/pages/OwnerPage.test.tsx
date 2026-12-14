@@ -90,14 +90,15 @@ describe('Страница Владельца', () => {
     )
 
     expect(await screen.findByText('Знакомство')).toBeTruthy()
-    const first = screen.getByText('2026-12-15T09:00:00Z – 2026-12-15T09:30:00Z')
-    const second = screen.getByText(
-      '2026-12-15T10:00:00Z – 2026-12-15T10:15:00Z',
-    )
+    // Интервал в формате Гостя: день недели, дата и время начала–конца (UTC).
+    const first = screen.getByText('вт, 15 дек. · 09:00–09:30')
+    const second = screen.getByText('вт, 15 дек. · 10:00–10:15')
     expect(first).toBeTruthy()
     expect(
       first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING,
     ).toBeTruthy()
+    // Сырые ISO-метки на странице не показываются.
+    expect(screen.queryByText(/2026-12-15T/)).toBeNull()
     expect(screen.getByText('Иван, ivan@example.com')).toBeTruthy()
     expect(screen.getByText('Мария, maria@example.com')).toBeTruthy()
   })
