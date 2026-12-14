@@ -11,7 +11,7 @@ export default function BookingPage() {
   const days = useMemo(() => dayWindow(), [])
   const [types, setTypes] = useState<MeetingType[]>([])
   const [selectedType, setSelectedType] = useState<MeetingType | null>(null)
-  const [dayIndex] = useState(0)
+  const [dayIndex, setDayIndex] = useState(0)
   const [slots, setSlots] = useState<string[]>([])
 
   useEffect(() => {
@@ -62,7 +62,34 @@ export default function BookingPage() {
           </button>
         ))}
       </div>
-      {selectedType !== null && <DayCalendar slots={slots} durationMinutes={selectedType.durationMinutes} />}
+      {selectedType !== null && (
+        <>
+          <div className="bk-day">
+            <button
+              type="button"
+              className="bk-nav"
+              aria-label="Предыдущий день"
+              disabled={dayIndex === 0}
+              onClick={() => setDayIndex((i) => i - 1)}
+            >
+              ←
+            </button>
+            <span className="bk-day-label">
+              {days[dayIndex].weekday}, {days[dayIndex].label}
+            </span>
+            <button
+              type="button"
+              className="bk-nav"
+              aria-label="Следующий день"
+              disabled={dayIndex === days.length - 1}
+              onClick={() => setDayIndex((i) => i + 1)}
+            >
+              →
+            </button>
+          </div>
+          <DayCalendar slots={slots} durationMinutes={selectedType.durationMinutes} />
+        </>
+      )}
       <p>
         <Link to="/">На главную</Link>
       </p>

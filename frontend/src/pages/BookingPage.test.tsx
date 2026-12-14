@@ -101,8 +101,12 @@ describe('Страница записи', () => {
       </MemoryRouter>,
     )
 
-    const free = await screen.findByRole('button', { name: '10:00' })
-    expect(free.hasAttribute('disabled')).toBe(false)
+    // ждём, пока Слоты первого Типа применятся к сетке
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '10:00' }).hasAttribute('disabled')).toBe(false)
+    })
+
+    const free = screen.getByRole('button', { name: '10:00' })
     expect(free.className).not.toContain('bk-busy')
     expect(screen.getByRole('button', { name: '09:30' }).hasAttribute('disabled')).toBe(false)
 
@@ -151,5 +155,51 @@ describe('Страница записи', () => {
       expect(ten.hasAttribute('disabled')).toBe(true)
       expect(ten.className).toContain('bk-busy')
     })
+  })
+
+  it('ходит по дням стрелками в пределах окна 14 дней', async () => {
+    render(
+      <MemoryRouter>
+        <BookingPage />
+      </MemoryRouter>,
+    )
+
+    await screen.findByRole('button', { name: '10:00' })
+
+    const prev = screen.getByRole('button', { name: 'Предыдущий день' })
+    const next = screen.getByRole('button', { name: 'Следующий день' })
+
+    // первый день окна — назад хода нет
+    expect(prev.hasAttribute('disabled')).toBe(true)
+    expect(screen.getByText('вт, 15 дек.')).toBeTruthy()
+
+    fireEvent.click(next)
+    await waitFor(() => {
+      expect(listMeetingTypeSlots).toHaveBeenCalledWith({
+        path: { id: 1 },
+        query: { date: '2026-12-16' },
+      })
+    })
+    expect(screen.getByText('ср, 16 дек.')).toBeTruthy()
+    expect(prev.hasAttribute('disabled')).toBe(false)
+
+    // на второй день у 30-минутного Типа свободен только 13:00
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '13:00' }).hasAttribute('disabled')).toBe(false)
+      expect(screen.getByRole('button', { name: '10:00' }).hasAttribute('disabled')).toBe(true)
+    })
+
+    // доходим до последнего дня окна — вперёд хода нет
+    for (let i = 0; i < 12; i++) {
+      fireEvent.click(next)
+    }
+    await waitFor(() => {
+      expect(listMeetingTypeSlots).toHaveBeenCalledWith({
+        path: { id: 1 },
+        query: { date: '2026-12-28' },
+      })
+    })
+    expect(screen.getByText('пн, 28 дек.')).toBeTruthy()
+    expect(next.hasAttribute('disabled')).toBe(true)
   })
 })
