@@ -1,0 +1,28 @@
+.container {
+  max-width: 42rem;
+  margin: 6rem auto;
+  padding: 0 1.5rem;
+}
+
+.subtitle {
+  color: #6b7280;
+}
+
+.health {
+  display: inline-block;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+}
+
+.health[data-state='ok'] {
+  color: #16a34a;
+}
+
+.health[data-state='error'] {
+  color: #dc2626;
+}
+
+.health[data-state='loading'] {
+  color: #6b7280;
+}

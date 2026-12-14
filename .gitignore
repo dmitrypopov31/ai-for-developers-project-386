@@ -1,0 +1,20 @@
+# Dependencies
+node_modules/
+
+# Build output
+frontend/dist/
+
+# Test coverage
+coverage/
+
+# Local hk overrides
+hk.local.pkl
+
+# Environment
+.env
+
+# Logs
+*.log
+
+# OS
+.DS_Store

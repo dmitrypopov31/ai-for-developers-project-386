@@ -70,20 +70,54 @@ https://cal.com/
 
 ## Стек
 
-- Разное
+- Node.js 24.19.0 (npm 11.17.0), TypeScript 6.0.3
+- Бэкенд: Fastify 5.12.9
+- Фронтенд: React 19.3.1 + Vite 8.4.3
+- Контракт API: TypeSpec 1.19.0 → OpenAPI 3 → Fetch SDK (@hey-api/openapi-ts 0.99.0)
+- Тесты: Vitest 5.1.2
+- Линтер: Oxlint 1.97.0
+- Окружение и задачи: mise, Git-хуки: hk
+
+Версии инструментов зафиксированы в `mise.toml`, версии зависимостей — в `package.json` и `package-lock.json`.
 
 ## Установка
-
-<!-- Опишите установку: клонирование, зависимости, переменные окружения -->
 
 ```bash
 git clone https://github.com/dmitrypopov31/ai-for-developers-project-386.git
 cd ai-for-developers-project-386
+
+# Установить зафиксированные инструменты (node, oxlint, hk)
+mise install
+
+# Установить зависимости всех workspace (backend, frontend, packages/api)
+npm ci
+
+# Установить Git-хуки (pre-commit, pre-push)
+hk install --mise
 ```
+
+Требуется Node.js 24.19.0 и npm 11.17.0 (ставятся автоматически через `mise install`).
 
 ## Использование
 
-<!-- Добавьте примеры запуска и запись asciinema — именно это смотрит работодатель -->
+```bash
+# Бэкенд — Fastify на http://localhost:8080
+npm run dev:backend
+
+# Фронтенд — Vite на http://localhost:5173 (проксирует /api на бэкенд)
+npm run dev:frontend
+
+# Сборка фронтенда
+npm run build
+
+# Регенерация OpenAPI из TypeSpec и Fetch SDK из OpenAPI
+npm run generate
+
+# Полная проверка: генерация, линтер, типы, тесты
+mise run check
+```
+
+Стартовая страница фронтенда вызывает `GET /api/health` через сгенерированный SDK и показывает состояние API.
 
 ---
 
