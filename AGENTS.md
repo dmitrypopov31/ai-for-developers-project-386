@@ -14,3 +14,17 @@
 
 - Сообщения коммитов оформляй по Conventional Commits, например `feat: add booking calendar` или `fix: reject overlapping bookings`.
 - Сохраняй `.github/workflows/hexlet-check.yml` в исходном виде. Проверки проекта настраивай в `.github/workflows/check.yml`.
+
+## Agent skills
+
+### Issue tracker
+
+Тикеты и спеки отслеживаются в GitHub Issues этого репозитория (`dmitrypopov31/ai-for-developers-project-386`). См. `docs/agents/issue-tracker.md`.
+
+### Triage labels
+
+Метки триажа — пять канонических ролей с именами по умолчанию: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. См. `docs/agents/triage-labels.md`.
+
+### Domain docs
+
+Single-context: словарь — `GLOSSARY.md` в корне репозитория, архитектурные решения (ADR) — в `docs/adr/`. См. `docs/agents/domain.md`.
