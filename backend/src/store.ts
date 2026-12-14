@@ -17,18 +17,11 @@ export interface NewMeetingType {
   durationMinutes: number
 }
 
-/** Встреча — забронированный интервал; метки времени — строки ISO 8601 UTC. */
+/**
+ * Встреча — забронированный интервал; метки времени — строки ISO 8601 UTC.
+ * Данные Типа добавляет сервер: хранилище знает только его идентификатор.
+ */
 export interface Meeting {
-  id: number
-  meetingTypeId: number
-  start: string
-  end: string
-  guestName: string
-  guestEmail: string
-}
-
-/** Сохранённая Встреча. Данные Типа добавляет сервер: хранилище знает только его идентификатор. */
-export interface StoredMeeting {
   id: number
   meetingTypeId: number
   start: string
@@ -64,8 +57,8 @@ export interface MeetingTypeStore {
 
   /** Встречи, пересекающие полуоткрытый интервал [from, to); примыкание не считается. */
   listMeetingsInRange(from: string, to: string): Promise<Meeting[]>
-  createMeeting(input: NewMeeting): Promise<StoredMeeting | null>
-  listMeetings(): Promise<StoredMeeting[]>
+  createMeeting(input: NewMeeting): Promise<Meeting | null>
+  listMeetings(): Promise<Meeting[]>
 
   /** Предстоящие Встречи всех Типов: не начались к моменту `nowIso`, по возрастанию старта. */
   listUpcomingMeetings(nowIso: string): Promise<UpcomingMeeting[]>
@@ -143,15 +136,6 @@ export function createSqliteStore(databasePath: string): MeetingTypeStore {
   /** Полуоткрытые интервалы `[start, end)`: пересечение — когда начала и концы строго перекрываются. */
   const selectOverlapping = db.prepare('SELECT id FROM meetings WHERE start < ? AND end > ?')
 
-  const toStoredMeeting = (row: Record<string, SQLOutputValue>): StoredMeeting => ({
-    id: Number(row.id),
-    meetingTypeId: Number(row.meeting_type_id),
-    start: String(row.start),
-    end: String(row.end),
-    guestName: String(row.guest_name),
-    guestEmail: String(row.guest_email),
-  })
-
   const toUpcomingMeeting = (row: Record<string, SQLOutputValue>): UpcomingMeeting => ({
     id: Number(row.id),
     meetingType: {
@@ -209,7 +193,7 @@ export function createSqliteStore(databasePath: string): MeetingTypeStore {
     },
 
     async listMeetings() {
-      return selectAllMeetings.all().map(toStoredMeeting)
+      return selectAllMeetings.all().map(toMeeting)
     },
 
     async listUpcomingMeetings(nowIso) {
