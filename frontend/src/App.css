@@ -40,3 +40,12 @@
 .health[data-state='loading'] {
   color: #6b7280;
 }
+
+.owner-form label {
+  display: block;
+  margin: 0 0 1rem;
+}
+
+.owner-form .form-error {
+  color: #dc2626;
+}

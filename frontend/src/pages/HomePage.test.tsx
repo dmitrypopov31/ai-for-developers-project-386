@@ -26,6 +26,9 @@ describe('Главная страница', () => {
     const bookingLink = screen.getByRole('link', { name: 'Записаться на звонок' })
     expect(bookingLink.getAttribute('href')).toBe('/booking')
 
+    const ownerLink = screen.getByRole('link', { name: 'Страница Владельца' })
+    expect(ownerLink.getAttribute('href')).toBe('/owner')
+
     expect(await screen.findByText('API: ok')).toBeTruthy()
   })
 })

@@ -86,7 +86,7 @@ export default function OwnerPage() {
       <Link to="/">На главную</Link>
       <section>
         <h2>Новый Тип встречи</h2>
-        <form onSubmit={handleSubmit}>
+        <form className="owner-form" onSubmit={handleSubmit}>
           <label>
             Название
             <input

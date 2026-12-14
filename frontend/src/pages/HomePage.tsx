@@ -37,6 +37,9 @@ export default function HomePage() {
       <Link className="cta" to="/booking">
         Записаться на звонок
       </Link>
+      <p>
+        <Link to="/owner">Страница Владельца</Link>
+      </p>
       <p className="health" data-state={state}>
         {text}
       </p>
