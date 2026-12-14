@@ -46,6 +46,7 @@
   margin: 0 0 1rem;
 }
 
-.owner-form .form-error {
+.owner-form .form-error,
+.owner-error {
   color: #dc2626;
 }

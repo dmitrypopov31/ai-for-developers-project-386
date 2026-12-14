@@ -18,16 +18,25 @@ export default function OwnerPage() {
   const [description, setDescription] = useState('')
   const [duration, setDuration] = useState('')
   const [formError, setFormError] = useState<string | null>(null)
+  const [loadError, setLoadError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
 
-    listMeetingTypes().then(({ data }) => {
-      if (!cancelled) setTypes(data)
-    })
-    listMeetings().then(({ data }) => {
-      if (!cancelled) setMeetings(data)
-    })
+    listMeetingTypes({ throwOnError: true })
+      .then(({ data }) => {
+        if (!cancelled) setTypes(data)
+      })
+      .catch((err: Error) => {
+        if (!cancelled) setLoadError(err.message)
+      })
+    listMeetings({ throwOnError: true })
+      .then(({ data }) => {
+        if (!cancelled) setMeetings(data)
+      })
+      .catch((err: Error) => {
+        if (!cancelled) setLoadError(err.message)
+      })
 
     return () => {
       cancelled = true
@@ -35,7 +44,9 @@ export default function OwnerPage() {
   }, [])
 
   function refreshTypes() {
-    listMeetingTypes().then(({ data }) => setTypes(data))
+    listMeetingTypes({ throwOnError: true })
+      .then(({ data }) => setTypes(data))
+      .catch((err: Error) => setLoadError(err.message))
   }
 
   function validate(title: string, description: string, minutes: number) {
@@ -84,6 +95,7 @@ export default function OwnerPage() {
     <main className="container">
       <h1>Страница Владельца</h1>
       <Link to="/">На главную</Link>
+      {loadError ? <p className="owner-error">{loadError}</p> : null}
       <section>
         <h2>Новый Тип встречи</h2>
         <form className="owner-form" onSubmit={handleSubmit}>

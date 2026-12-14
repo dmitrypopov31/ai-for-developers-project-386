@@ -1,25 +1,31 @@
-import { fireEvent, render, screen, cleanup } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import {
-  createMeetingType,
-  listMeetingTypes,
-  listMeetings,
+import type {
+  Meeting,
+  MeetingType,
+  ValidationError,
 } from '@call-calendar/api'
 import OwnerPage from './OwnerPage'
 
+const mocks = vi.hoisted(() => ({
+  createMeetingType: vi.fn(),
+  listMeetingTypes: vi.fn(),
+  listMeetings: vi.fn(),
+}))
+
 vi.mock('@call-calendar/api', () => ({
   client: { setConfig: vi.fn() },
-  createMeetingType: vi.fn(),
-  listMeetingTypes: vi.fn().mockResolvedValue({ data: [] }),
-  listMeetings: vi.fn().mockResolvedValue({ data: [] }),
+  createMeetingType: mocks.createMeetingType,
+  listMeetingTypes: mocks.listMeetingTypes,
+  listMeetings: mocks.listMeetings,
 }))
 
 describe('Страница Владельца', () => {
   beforeEach(() => {
-    vi.mocked(listMeetingTypes).mockReset().mockResolvedValue({ data: [] })
-    vi.mocked(listMeetings).mockReset().mockResolvedValue({ data: [] })
-    vi.mocked(createMeetingType).mockReset()
+    mocks.listMeetingTypes.mockReset().mockResolvedValue({ data: [] })
+    mocks.listMeetings.mockReset().mockResolvedValue({ data: [] })
+    mocks.createMeetingType.mockReset()
   })
 
   afterEach(() => {
@@ -27,22 +33,21 @@ describe('Страница Владельца', () => {
   })
 
   it('показывает список Типов встреч', async () => {
-    vi.mocked(listMeetingTypes).mockResolvedValue({
-      data: [
-        {
-          id: 1,
-          title: 'Знакомство',
-          description: 'Первый звонок',
-          durationMinutes: 30,
-        },
-        {
-          id: 2,
-          title: 'Консультация',
-          description: null,
-          durationMinutes: 60,
-        },
-      ],
-    })
+    const types: MeetingType[] = [
+      {
+        id: 1,
+        title: 'Знакомство',
+        description: 'Первый звонок',
+        durationMinutes: 30,
+      },
+      {
+        id: 2,
+        title: 'Консультация',
+        description: null,
+        durationMinutes: 60,
+      },
+    ]
+    mocks.listMeetingTypes.mockResolvedValue({ data: types })
 
     render(
       <MemoryRouter>
@@ -58,26 +63,25 @@ describe('Страница Владельца', () => {
   })
 
   it('показывает предстоящие Встречи с Типом, интервалом и Гостем', async () => {
-    vi.mocked(listMeetings).mockResolvedValue({
-      data: [
-        {
-          id: 1,
-          meetingType: { id: 1, title: 'Знакомство', durationMinutes: 30 },
-          start: '2026-12-15T09:00:00Z',
-          end: '2026-12-15T09:30:00Z',
-          guestName: 'Иван',
-          guestEmail: 'ivan@example.com',
-        },
-        {
-          id: 2,
-          meetingType: { id: 2, title: 'Консультация', durationMinutes: 15 },
-          start: '2026-12-15T10:00:00Z',
-          end: '2026-12-15T10:15:00Z',
-          guestName: 'Мария',
-          guestEmail: 'maria@example.com',
-        },
-      ],
-    })
+    const meetings: Meeting[] = [
+      {
+        id: 1,
+        meetingType: { id: 1, title: 'Знакомство', durationMinutes: 30 },
+        start: '2026-12-15T09:00:00Z',
+        end: '2026-12-15T09:30:00Z',
+        guestName: 'Иван',
+        guestEmail: 'ivan@example.com',
+      },
+      {
+        id: 2,
+        meetingType: { id: 2, title: 'Консультация', durationMinutes: 15 },
+        start: '2026-12-15T10:00:00Z',
+        end: '2026-12-15T10:15:00Z',
+        guestName: 'Мария',
+        guestEmail: 'maria@example.com',
+      },
+    ]
+    mocks.listMeetings.mockResolvedValue({ data: meetings })
 
     render(
       <MemoryRouter>
@@ -86,9 +90,7 @@ describe('Страница Владельца', () => {
     )
 
     expect(await screen.findByText('Знакомство')).toBeTruthy()
-    const first = screen.getByText(
-      '2026-12-15T09:00:00Z – 2026-12-15T09:30:00Z',
-    )
+    const first = screen.getByText('2026-12-15T09:00:00Z – 2026-12-15T09:30:00Z')
     const second = screen.getByText(
       '2026-12-15T10:00:00Z – 2026-12-15T10:15:00Z',
     )
@@ -101,41 +103,22 @@ describe('Страница Владельца', () => {
   })
 
   it('создаёт Тип встречи через форму и обновляет список', async () => {
-    vi.mocked(listMeetingTypes)
-      .mockResolvedValueOnce({
-        data: [
-          {
-            id: 1,
-            title: 'Консультация',
-            description: null,
-            durationMinutes: 60,
-          },
-        ],
-      })
-      .mockResolvedValueOnce({
-        data: [
-          {
-            id: 1,
-            title: 'Консультация',
-            description: null,
-            durationMinutes: 60,
-          },
-          {
-            id: 2,
-            title: 'Знакомство',
-            description: 'Первый звонок',
-            durationMinutes: 30,
-          },
-        ],
-      })
-    vi.mocked(createMeetingType).mockResolvedValue({
-      data: {
-        id: 2,
-        title: 'Знакомство',
-        description: 'Первый звонок',
-        durationMinutes: 30,
-      },
-    })
+    const consultation: MeetingType = {
+      id: 1,
+      title: 'Консультация',
+      description: null,
+      durationMinutes: 60,
+    }
+    const created: MeetingType = {
+      id: 2,
+      title: 'Знакомство',
+      description: 'Первый звонок',
+      durationMinutes: 30,
+    }
+    mocks.listMeetingTypes
+      .mockResolvedValueOnce({ data: [consultation] })
+      .mockResolvedValueOnce({ data: [consultation, created] })
+    mocks.createMeetingType.mockResolvedValue({ data: created })
 
     render(
       <MemoryRouter>
@@ -158,7 +141,7 @@ describe('Страница Владельца', () => {
 
     expect(await screen.findByText('Знакомство')).toBeTruthy()
     expect(screen.getByText('Первый звонок')).toBeTruthy()
-    expect(createMeetingType).toHaveBeenCalledWith({
+    expect(mocks.createMeetingType).toHaveBeenCalledWith({
       body: {
         title: 'Знакомство',
         description: 'Первый звонок',
@@ -168,9 +151,10 @@ describe('Страница Владельца', () => {
   })
 
   it('показывает сообщение сервера при ошибке 422 и не обновляет список', async () => {
-    vi.mocked(createMeetingType).mockResolvedValue({
-      error: { message: 'Название обязательно' },
-    })
+    const validationError: ValidationError = {
+      message: 'Название обязательно',
+    }
+    mocks.createMeetingType.mockResolvedValue({ error: validationError })
 
     render(
       <MemoryRouter>
@@ -187,7 +171,7 @@ describe('Страница Владельца', () => {
     fireEvent.click(screen.getByRole('button', { name: 'Создать' }))
 
     expect(await screen.findByText('Название обязательно')).toBeTruthy()
-    expect(listMeetingTypes).toHaveBeenCalledTimes(1)
+    expect(mocks.listMeetingTypes).toHaveBeenCalledTimes(1)
   })
 
   it('не отправляет форму с пустым названием', async () => {
@@ -205,7 +189,7 @@ describe('Страница Владельца', () => {
     expect(
       await screen.findByText('Название не может быть пустым'),
     ).toBeTruthy()
-    expect(createMeetingType).not.toHaveBeenCalled()
+    expect(mocks.createMeetingType).not.toHaveBeenCalled()
   })
 
   it('не отправляет форму с некорректной длительностью', async () => {
@@ -226,6 +210,6 @@ describe('Страница Владельца', () => {
     expect(
       await screen.findByText('Длительность — целое число минут от 5 до 540'),
     ).toBeTruthy()
-    expect(createMeetingType).not.toHaveBeenCalled()
+    expect(mocks.createMeetingType).not.toHaveBeenCalled()
   })
 })
