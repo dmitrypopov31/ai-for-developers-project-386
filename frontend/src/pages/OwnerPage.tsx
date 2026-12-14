@@ -38,13 +38,33 @@ export default function OwnerPage() {
     listMeetingTypes().then(({ data }) => setTypes(data))
   }
 
+  function validate(title: string, description: string, minutes: number) {
+    if (title.length === 0) return 'Название не может быть пустым'
+    if (title.length > 100) return 'Название не длиннее 100 символов'
+    if (description.length > 500) return 'Описание не длиннее 500 символов'
+    if (!Number.isInteger(minutes) || minutes < 5 || minutes > 540) {
+      return 'Длительность — целое число минут от 5 до 540'
+    }
+    return null
+  }
+
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault()
 
+    const trimmedTitle = title.trim()
+    const trimmedDescription = description.trim()
+    const minutes = Number.parseInt(duration, 10)
+
+    const clientError = validate(trimmedTitle, trimmedDescription, minutes)
+    if (clientError) {
+      setFormError(clientError)
+      return
+    }
+
     const body = {
-      title: title.trim(),
-      ...(description.trim() ? { description: description.trim() } : {}),
-      durationMinutes: Number.parseInt(duration, 10),
+      title: trimmedTitle,
+      ...(trimmedDescription ? { description: trimmedDescription } : {}),
+      durationMinutes: minutes,
     }
     const { data, error } = await createMeetingType({ body })
     if (error) {

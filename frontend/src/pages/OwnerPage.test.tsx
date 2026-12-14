@@ -189,4 +189,43 @@ describe('Страница Владельца', () => {
     expect(await screen.findByText('Название обязательно')).toBeTruthy()
     expect(listMeetingTypes).toHaveBeenCalledTimes(1)
   })
+
+  it('не отправляет форму с пустым названием', async () => {
+    render(
+      <MemoryRouter>
+        <OwnerPage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByLabelText('Длительность в минутах'), {
+      target: { value: '30' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Создать' }))
+
+    expect(
+      await screen.findByText('Название не может быть пустым'),
+    ).toBeTruthy()
+    expect(createMeetingType).not.toHaveBeenCalled()
+  })
+
+  it('не отправляет форму с некорректной длительностью', async () => {
+    render(
+      <MemoryRouter>
+        <OwnerPage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByLabelText('Название'), {
+      target: { value: 'Знакомство' },
+    })
+    fireEvent.change(screen.getByLabelText('Длительность в минутах'), {
+      target: { value: '3' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Создать' }))
+
+    expect(
+      await screen.findByText('Длительность — целое число минут от 5 до 540'),
+    ).toBeTruthy()
+    expect(createMeetingType).not.toHaveBeenCalled()
+  })
 })
