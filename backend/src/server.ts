@@ -195,6 +195,11 @@ export function buildServer(deps: Partial<ServerDeps> = {}): FastifyInstance {
     return { slots: computeFreeSlots(parsedDate.dateStartMs, type.durationMinutes, busy) }
   })
 
+  /** Предстоящие Встречи всех Типов: фильтр и сортировка в хранилище, «сейчас» — из подставных часов. */
+  server.get('/api/meetings', async () =>
+    resolved.store.listUpcomingMeetings(resolved.now().toISOString()),
+  )
+
   server.post('/api/meetings', async (request, reply) => {
     const parsed = parseCreateMeetingInput(request.body)
     if (!parsed.ok) {

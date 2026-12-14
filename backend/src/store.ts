@@ -35,6 +35,16 @@ export interface StoredMeeting {
   guestEmail: string
 }
 
+/** Предстоящая Встреча: единая модель с данными Типа встречи из каталога. */
+export interface UpcomingMeeting {
+  id: number
+  meetingType: { id: number; title: string; durationMinutes: number }
+  start: string
+  end: string
+  guestName: string
+  guestEmail: string
+}
+
 /** Данные новой Встречи после валидации: интервал уже вычислен из длительности Типа. */
 export interface NewMeeting {
   meetingTypeId: number
@@ -54,6 +64,9 @@ export interface MeetingTypeStore {
   listMeetingsInRange(from: string, to: string): Promise<Meeting[]>
   createMeeting(input: NewMeeting): Promise<StoredMeeting | null>
   listMeetings(): Promise<StoredMeeting[]>
+
+  /** Предстоящие Встречи всех Типов: не начались к моменту `nowIso`, по возрастанию старта. */
+  listUpcomingMeetings(nowIso: string): Promise<UpcomingMeeting[]>
   close(): void
 }
 
@@ -114,12 +127,34 @@ export function createSqliteStore(databasePath: string): MeetingTypeStore {
   const selectAllMeetings = db.prepare(
     'SELECT id, meeting_type_id, start, end, guest_name, guest_email FROM meetings ORDER BY id',
   )
+  /** Предстоящие: `start >= nowIso`, Тип — соединением с каталогом. */
+  const selectUpcomingMeetings = db.prepare(
+    `SELECT m.id, m.start, m.end, m.guest_name, m.guest_email,
+            t.id AS type_id, t.title AS type_title, t.duration_minutes AS type_duration_minutes
+     FROM meetings m
+     JOIN meeting_types t ON t.id = m.meeting_type_id
+     WHERE m.start >= ?
+     ORDER BY m.start`,
+  )
   /** Полуоткрытые интервалы `[start, end)`: пересечение — когда начала и концы строго перекрываются. */
   const selectOverlapping = db.prepare('SELECT id FROM meetings WHERE start < ? AND end > ?')
 
   const toStoredMeeting = (row: Record<string, SQLOutputValue>): StoredMeeting => ({
     id: Number(row.id),
     meetingTypeId: Number(row.meeting_type_id),
+    start: String(row.start),
+    end: String(row.end),
+    guestName: String(row.guest_name),
+    guestEmail: String(row.guest_email),
+  })
+
+  const toUpcomingMeeting = (row: Record<string, SQLOutputValue>): UpcomingMeeting => ({
+    id: Number(row.id),
+    meetingType: {
+      id: Number(row.type_id),
+      title: String(row.type_title),
+      durationMinutes: Number(row.type_duration_minutes),
+    },
     start: String(row.start),
     end: String(row.end),
     guestName: String(row.guest_name),
@@ -171,6 +206,10 @@ export function createSqliteStore(databasePath: string): MeetingTypeStore {
 
     async listMeetings() {
       return selectAllMeetings.all().map(toStoredMeeting)
+    },
+
+    async listUpcomingMeetings(nowIso) {
+      return selectUpcomingMeetings.all(nowIso).map(toUpcomingMeeting)
     },
 
     close() {
