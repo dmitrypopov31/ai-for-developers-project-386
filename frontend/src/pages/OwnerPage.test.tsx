@@ -1,7 +1,11 @@
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen, cleanup } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
-import { describe, expect, it, vi } from 'vitest'
-import { listMeetingTypes, listMeetings } from '@call-calendar/api'
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import {
+  createMeetingType,
+  listMeetingTypes,
+  listMeetings,
+} from '@call-calendar/api'
 import OwnerPage from './OwnerPage'
 
 vi.mock('@call-calendar/api', () => ({
@@ -12,6 +16,16 @@ vi.mock('@call-calendar/api', () => ({
 }))
 
 describe('Страница Владельца', () => {
+  beforeEach(() => {
+    vi.mocked(listMeetingTypes).mockReset().mockResolvedValue({ data: [] })
+    vi.mocked(listMeetings).mockReset().mockResolvedValue({ data: [] })
+    vi.mocked(createMeetingType).mockReset()
+  })
+
+  afterEach(() => {
+    cleanup()
+  })
+
   it('показывает список Типов встреч', async () => {
     vi.mocked(listMeetingTypes).mockResolvedValue({
       data: [
@@ -84,5 +98,72 @@ describe('Страница Владельца', () => {
     ).toBeTruthy()
     expect(screen.getByText('Иван, ivan@example.com')).toBeTruthy()
     expect(screen.getByText('Мария, maria@example.com')).toBeTruthy()
+  })
+
+  it('создаёт Тип встречи через форму и обновляет список', async () => {
+    vi.mocked(listMeetingTypes)
+      .mockResolvedValueOnce({
+        data: [
+          {
+            id: 1,
+            title: 'Консультация',
+            description: null,
+            durationMinutes: 60,
+          },
+        ],
+      })
+      .mockResolvedValueOnce({
+        data: [
+          {
+            id: 1,
+            title: 'Консультация',
+            description: null,
+            durationMinutes: 60,
+          },
+          {
+            id: 2,
+            title: 'Знакомство',
+            description: 'Первый звонок',
+            durationMinutes: 30,
+          },
+        ],
+      })
+    vi.mocked(createMeetingType).mockResolvedValue({
+      data: {
+        id: 2,
+        title: 'Знакомство',
+        description: 'Первый звонок',
+        durationMinutes: 30,
+      },
+    })
+
+    render(
+      <MemoryRouter>
+        <OwnerPage />
+      </MemoryRouter>,
+    )
+
+    expect(await screen.findByText('Консультация')).toBeTruthy()
+
+    fireEvent.change(screen.getByLabelText('Название'), {
+      target: { value: 'Знакомство' },
+    })
+    fireEvent.change(screen.getByLabelText('Описание'), {
+      target: { value: 'Первый звонок' },
+    })
+    fireEvent.change(screen.getByLabelText('Длительность в минутах'), {
+      target: { value: '30' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Создать' }))
+
+    expect(await screen.findByText('Знакомство')).toBeTruthy()
+    expect(screen.getByText('Первый звонок')).toBeTruthy()
+    expect(createMeetingType).toHaveBeenCalledWith({
+      body: {
+        title: 'Знакомство',
+        description: 'Первый звонок',
+        durationMinutes: 30,
+      },
+    })
   })
 })
