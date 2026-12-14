@@ -1,16 +1,16 @@
+import {
+  BOOKING_WINDOW_DAYS,
+  MS_PER_DAY,
+  MS_PER_MINUTE,
+  SLOT_STEP_MINUTES,
+  WORK_DAY_END_MINUTES,
+  WORK_DAY_START_MINUTES,
+} from './booking-rules.ts'
 import type { Meeting } from './store.ts'
 
-/** Рабочее время Владельца: ежедневно 09:00–18:00 UTC. */
-const WORK_START_MS = 9 * 60 * 60 * 1000
-const WORK_END_MS = 18 * 60 * 60 * 1000
-
-/** Шаг Слотов: 15 минут. */
-const SLOT_STEP_MS = 15 * 60 * 1000
-
-const DAY_MS = 24 * 60 * 60 * 1000
-
-/** Окно записи: с завтрашнего дня до сегодня+14 включительно. */
-const WINDOW_DAYS = 14
+const WORK_START_MS = WORK_DAY_START_MINUTES * MS_PER_MINUTE
+const WORK_END_MS = WORK_DAY_END_MINUTES * MS_PER_MINUTE
+const SLOT_STEP_MS = SLOT_STEP_MINUTES * MS_PER_MINUTE
 
 type ParsedDate = { ok: true; dateStartMs: number } | { ok: false; message: string }
 
@@ -37,15 +37,15 @@ export function parseDateParam(value: unknown): ParsedDate {
 export function dayRange(dateStartMs: number): { fromIso: string; toIso: string } {
   return {
     fromIso: new Date(dateStartMs).toISOString(),
-    toIso: new Date(dateStartMs + DAY_MS).toISOString(),
+    toIso: new Date(dateStartMs + MS_PER_DAY).toISOString(),
   }
 }
 
 /** Дата внутри окна записи: завтра .. сегодня+14 включительно (по часам «сейчас»). */
 export function isWithinBookingWindow(dateStartMs: number, now: Date): boolean {
   const todayStartMs = Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate())
-  const firstBookableMs = todayStartMs + DAY_MS
-  const lastBookableMs = todayStartMs + WINDOW_DAYS * DAY_MS
+  const firstBookableMs = todayStartMs + MS_PER_DAY
+  const lastBookableMs = todayStartMs + BOOKING_WINDOW_DAYS * MS_PER_DAY
   return dateStartMs >= firstBookableMs && dateStartMs <= lastBookableMs
 }
 
