@@ -26,7 +26,8 @@ export default function BookingPage() {
   const [modalOpen, setModalOpen] = useState(false)
   const [booked, setBooked] = useState<Meeting | null>(null)
   const [alert, setAlert] = useState<string | null>(null)
-  const [reloadSlots, setReloadSlots] = useState(0)
+  // Счётчик перезапроса Слотов: инкремент после конфликта 409 заставляет эффект сойти за свежими данными.
+  const [slotsRefreshTick, setSlotsRefreshTick] = useState(0)
   const [catalogLoaded, setCatalogLoaded] = useState(false)
 
   useEffect(() => {
@@ -61,7 +62,7 @@ export default function BookingPage() {
     return () => {
       cancelled = true
     }
-  }, [selectedType, dayIndex, days, reloadSlots])
+  }, [selectedType, dayIndex, days, slotsRefreshTick])
 
   const selectType = (type: MeetingType) => {
     setSelectedType(type)
@@ -97,7 +98,7 @@ export default function BookingPage() {
 
     if (response?.status === 409) {
       setAlert('Это время уже занято. Выберите другой слот')
-      setReloadSlots((n) => n + 1)
+      setSlotsRefreshTick((n) => n + 1)
       return
     }
 
