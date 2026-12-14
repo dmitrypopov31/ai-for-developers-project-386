@@ -44,3 +44,8 @@ export function intervalLabel(startMinutes: number, durationMinutes: number): st
 export function isoMinutes(iso: string): number {
   return Number(iso.slice(11, 13)) * 60 + Number(iso.slice(14, 16))
 }
+
+// День (дата недели и календарная подпись) из полной ISO 8601 UTC-метки.
+export function dayInfoFromIso(iso: string): DayInfo {
+  return dayInfo(new Date(iso))
+}

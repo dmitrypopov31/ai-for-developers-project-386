@@ -5,7 +5,6 @@ import {
   createMeeting,
   listMeetingTypeSlots,
   listMeetingTypes,
-  type Meeting,
   type MeetingType,
 } from '@call-calendar/api'
 import BookingPage from './BookingPage'
@@ -21,15 +20,6 @@ const catalog: MeetingType[] = [
   { id: 1, title: 'Знакомство', description: null, durationMinutes: 30 },
   { id: 2, title: 'Консультация', description: null, durationMinutes: 60 },
 ]
-
-const bookedMeeting: Meeting = {
-  id: 7,
-  meetingType: { id: 1, title: 'Знакомство', durationMinutes: 30 },
-  start: '2026-12-15T10:00:00.000Z',
-  end: '2026-12-15T10:30:00.000Z',
-  guestName: 'Мария',
-  guestEmail: 'maria@example.com',
-}
 
 // Свободные времена начала (в минутах от полуночи UTC) по ключу «тип|дата».
 // Сценарий на 2026-12-15: занято 09:00–09:30 и 10:30–17:00.
@@ -54,6 +44,7 @@ beforeEach(() => {
   setDay('2026-12-15', 1, [570, 585, 600, 1020, 1035, 1050])
   setDay('2026-12-15', 2, [570, 1020])
   setDay('2026-12-16', 1, [780])
+  setDay('2026-12-16', 2, [600])
 
   vi.mocked(listMeetingTypes).mockResolvedValue({ data: catalog, error: undefined })
   vi.mocked(listMeetingTypeSlots).mockImplementation((options) => {
@@ -61,7 +52,27 @@ beforeEach(() => {
     const starts = freeStarts.get(key) ?? []
     return Promise.resolve({ data: { slots: starts.map((s) => slotIso(options.query.date, s)) }, error: undefined })
   })
-  vi.mocked(createMeeting).mockResolvedValue({ data: bookedMeeting, error: undefined })
+  // «Сервер» в моке: подтверждение Встречи из тела запроса, end из длительности Типа.
+  vi.mocked(createMeeting).mockImplementation(({ body }) => {
+    const type = catalog.find((t) => t.id === body.meetingTypeId)
+    if (type === undefined) throw new Error('неизвестный Тип встречи в моке')
+    const end = new Date(Date.parse(body.start) + type.durationMinutes * 60_000).toISOString()
+    return Promise.resolve({
+      data: {
+        id: 7,
+        meetingType: {
+          id: type.id,
+          title: type.title,
+          durationMinutes: type.durationMinutes,
+        },
+        start: body.start,
+        end,
+        guestName: body.guestName,
+        guestEmail: body.guestEmail,
+      },
+      error: undefined,
+    })
+  })
 })
 
 afterEach(() => {
@@ -201,5 +212,88 @@ describe('Страница записи', () => {
     })
     expect(screen.getByText('пн, 28 дек.')).toBeTruthy()
     expect(next.hasAttribute('disabled')).toBe(true)
+  })
+
+  it('подсвечивает диапазон длительности Типа при выборе Слота и показывает интервал', async () => {
+    render(
+      <MemoryRouter>
+        <BookingPage />
+      </MemoryRouter>,
+    )
+
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '09:30' }).hasAttribute('disabled')).toBe(false)
+    })
+
+    fireEvent.click(screen.getByRole('button', { name: '09:30' }))
+
+    expect(screen.getByRole('button', { name: '09:30' }).className).toContain('bk-selected')
+    expect(screen.getByRole('button', { name: '09:45' }).className).toContain('bk-selected')
+    expect(screen.getByRole('button', { name: '10:00' }).className).not.toContain('bk-selected')
+
+    expect(screen.getByText('09:30–10:00')).toBeTruthy()
+    expect(screen.getByRole('button', { name: 'Записаться' })).toBeTruthy()
+  })
+
+  it('ведёт Гостя от Каталога до подтверждения записи', async () => {
+    render(
+      <MemoryRouter>
+        <BookingPage />
+      </MemoryRouter>,
+    )
+
+    // Каталог: выбираем 60-минутную Консультацию
+    await screen.findByRole('button', { name: 'Консультация · 60 мин' })
+    fireEvent.click(screen.getByRole('button', { name: 'Консультация · 60 мин' }))
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '09:30' }).hasAttribute('disabled')).toBe(false)
+    })
+
+    // День: стрелка на послезавтра
+    fireEvent.click(screen.getByRole('button', { name: 'Следующий день' }))
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '10:00' }).hasAttribute('disabled')).toBe(false)
+    })
+
+    // Слот: 10:00 — подсвечены все 60 минут диапазона
+    fireEvent.click(screen.getByRole('button', { name: '10:00' }))
+    expect(screen.getByRole('button', { name: '10:45' }).className).toContain('bk-selected')
+    expect(screen.getByRole('button', { name: '11:00' }).className).not.toContain('bk-selected')
+    expect(screen.getByText('10:00–11:00')).toBeTruthy()
+
+    // Форма в модальном окне со сводкой
+    fireEvent.click(screen.getByRole('button', { name: 'Записаться' }))
+
+    expect(screen.getByRole('dialog')).toBeTruthy()
+    expect(screen.getByRole('heading', { level: 2, name: 'Запись: Консультация' })).toBeTruthy()
+    expect(screen.getByText('ср, 16 дек. · 10:00–11:00')).toBeTruthy()
+
+    const submit = screen.getByRole('button', { name: 'Записаться' })
+    expect(submit.hasAttribute('disabled')).toBe(true)
+
+    fireEvent.change(screen.getByLabelText('Имя'), { target: { value: 'Мария' } })
+    fireEvent.change(screen.getByLabelText('Email'), { target: { value: 'maria@example.com' } })
+    expect(submit.hasAttribute('disabled')).toBe(false)
+
+    fireEvent.click(submit)
+
+    await waitFor(() => {
+      expect(createMeeting).toHaveBeenCalledWith({
+        body: {
+          meetingTypeId: 2,
+          start: '2026-12-16T10:00:00.000Z',
+          guestName: 'Мария',
+          guestEmail: 'maria@example.com',
+        },
+      })
+    })
+
+    // Подтверждение: панель успеха с деталями Встречи
+    expect(await screen.findByRole('heading', { level: 2, name: 'Вы записаны!' })).toBeTruthy()
+    expect(screen.getByText('Консультация · ср, 16 дек. · 10:00–11:00')).toBeTruthy()
+    expect(screen.getByText('Мария · maria@example.com')).toBeTruthy()
+
+    fireEvent.click(screen.getByRole('button', { name: 'Записать ещё' }))
+    expect(screen.queryByRole('heading', { level: 2, name: 'Вы записаны!' })).toBeNull()
   })
 })
