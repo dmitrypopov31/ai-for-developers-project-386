@@ -50,7 +50,8 @@ ENV DATABASE_PATH=/data/calendar.db \
     STATIC_DIR=/app/frontend/dist
 
 RUN mkdir /data
-VOLUME /data
+# VOLUME не объявляем: Railway не пропускает инструкцию VOLUME на валидации,
+# том подключается на стороне хостинга (Railway Volume / Docker volume в compose).
 
 EXPOSE 8080
 
