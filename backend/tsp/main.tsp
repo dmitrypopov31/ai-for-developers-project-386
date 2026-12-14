@@ -140,4 +140,9 @@ namespace CallCalendar {
   op createMeeting(
     @body body: CreateMeeting
   ): MeetingCreated | InvalidJsonError | MeetingTypeNotFound | BusyIntervalError | ValidationError;
+
+  /** Предстоящие Встречи всех Типов: не начались на момент запроса, по возрастанию старта. */
+  @route("/meetings")
+  @get
+  op listMeetings(): Meeting[];
 }
