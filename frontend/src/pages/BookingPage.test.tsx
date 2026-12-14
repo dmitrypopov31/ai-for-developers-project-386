@@ -1,4 +1,4 @@
-import { cleanup, render, screen, waitFor } from '@testing-library/react'
+import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import { MemoryRouter } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import {
@@ -121,5 +121,35 @@ describe('Страница записи', () => {
     // подписи часов видны на часовых отметках, не на четвертях
     expect(screen.getByText('10:00')).toBeTruthy()
     expect(screen.queryByText('10:15')).toBeNull()
+  })
+
+  it('перестраивает календарь при выборе другого Типа', async () => {
+    render(
+      <MemoryRouter>
+        <BookingPage />
+      </MemoryRouter>,
+    )
+
+    await screen.findByRole('button', { name: '10:00' })
+
+    fireEvent.click(screen.getByRole('button', { name: 'Консультация · 60 мин' }))
+
+    expect(screen.getByRole('button', { name: 'Консультация · 60 мин' }).getAttribute('aria-pressed')).toBe('true')
+    expect(screen.getByRole('button', { name: 'Знакомство · 30 мин' }).getAttribute('aria-pressed')).toBe('false')
+
+    await waitFor(() => {
+      expect(listMeetingTypeSlots).toHaveBeenCalledWith({
+        path: { id: 2 },
+        query: { date: '2026-12-15' },
+      })
+    })
+
+    // у 60-минутного Типа на этот день свободны только 09:30 и 17:00
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: '09:30' }).hasAttribute('disabled')).toBe(false)
+      const ten = screen.getByRole('button', { name: '10:00' })
+      expect(ten.hasAttribute('disabled')).toBe(true)
+      expect(ten.className).toContain('bk-busy')
+    })
   })
 })
