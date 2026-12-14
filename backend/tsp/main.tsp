@@ -55,4 +55,24 @@ namespace CallCalendar {
   @route("/meeting-types")
   @get
   op listMeetingTypes(): MeetingType[];
+
+  /** Тип встречи не найден. */
+  @error
+  model NotFoundError {
+    @statusCode statusCode: 404;
+    message: string;
+  }
+
+  /** Свободные Слоты на дату: времена начала Встречи, полные ISO 8601 UTC-метки. */
+  model MeetingTypeSlots {
+    slots: string[];
+  }
+
+  /** Свободные Слоты — подчинённый ресурс Типа встречи; день — календарная дата YYYY-MM-DD. */
+  @route("/meeting-types/{id}/slots")
+  @get
+  op listMeetingTypeSlots(
+    @path id: int32,
+    @query date: plainDate
+  ): MeetingTypeSlots | NotFoundError | ValidationError;
 }

@@ -25,6 +25,20 @@ export type MeetingType = {
 };
 
 /**
+ * Свободные Слоты на дату: времена начала Встречи, полные ISO 8601 UTC-метки.
+ */
+export type MeetingTypeSlots = {
+    slots: Array<string>;
+};
+
+/**
+ * Тип встречи не найден.
+ */
+export type NotFoundError = {
+    message: string;
+};
+
+/**
  * Единая модель ошибки: человекочитаемое сообщение.
  */
 export type ValidationError = {
@@ -87,3 +101,36 @@ export type CreateMeetingTypeResponses = {
 };
 
 export type CreateMeetingTypeResponse = CreateMeetingTypeResponses[keyof CreateMeetingTypeResponses];
+
+export type ListMeetingTypeSlotsData = {
+    body?: never;
+    path: {
+        id: number;
+    };
+    query: {
+        date: string;
+    };
+    url: '/api/meeting-types/{id}/slots';
+};
+
+export type ListMeetingTypeSlotsErrors = {
+    /**
+     * Тип встречи не найден.
+     */
+    404: NotFoundError;
+    /**
+     * Единая модель ошибки: человекочитаемое сообщение.
+     */
+    422: ValidationError;
+};
+
+export type ListMeetingTypeSlotsError = ListMeetingTypeSlotsErrors[keyof ListMeetingTypeSlotsErrors];
+
+export type ListMeetingTypeSlotsResponses = {
+    /**
+     * The request has succeeded.
+     */
+    200: MeetingTypeSlots;
+};
+
+export type ListMeetingTypeSlotsResponse = ListMeetingTypeSlotsResponses[keyof ListMeetingTypeSlotsResponses];

@@ -80,6 +80,65 @@
           }
         }
       }
+    },
+    "/api/meeting-types/{id}/slots": {
+      "get": {
+        "operationId": "listMeetingTypeSlots",
+        "description": "Свободные Слоты — подчинённый ресурс Типа встречи; день — календарная дата YYYY-MM-DD.",
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "integer",
+              "format": "int32"
+            }
+          },
+          {
+            "name": "date",
+            "in": "query",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "format": "date"
+            },
+            "explode": false
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The request has succeeded.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingTypeSlots"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Тип встречи не найден.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/NotFoundError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Единая модель ошибки: человекочитаемое сообщение.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ValidationError"
+                }
+              }
+            }
+          }
+        }
+      }
     }
   },
   "components": {
@@ -145,6 +204,33 @@
           }
         },
         "description": "Тип встречи — формат звонка, который Владелец предлагает Гостям."
+      },
+      "MeetingTypeSlots": {
+        "type": "object",
+        "required": [
+          "slots"
+        ],
+        "properties": {
+          "slots": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "description": "Свободные Слоты на дату: времена начала Встречи, полные ISO 8601 UTC-метки."
+      },
+      "NotFoundError": {
+        "type": "object",
+        "required": [
+          "message"
+        ],
+        "properties": {
+          "message": {
+            "type": "string"
+          }
+        },
+        "description": "Тип встречи не найден."
       },
       "ValidationError": {
         "type": "object",
