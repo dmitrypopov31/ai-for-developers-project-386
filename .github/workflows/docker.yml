@@ -69,3 +69,30 @@ jobs:
             exit 1
           fi
           echo "OK: Тип и Встреча сохранены в томе app-data"
+
+      # Образ стартует по CMD без аргументов и слушает PORT из окружения —
+      # как этого ожидают хостинги (Railway задаёт свой PORT). Внешней базы нет:
+      # SQLite встроена в приложение, файл создаётся при старте.
+      - name: Запуск образа на нестандартном PORT без внешней базы
+        run: |
+          IMAGE=$(docker compose images -q app)
+          if [ -z "$IMAGE" ]; then
+            echo "не удалось определить образ сервиса app" >&2
+            exit 1
+          fi
+          echo "Образ: $IMAGE"
+          docker compose down
+          docker run -d --name port-test -e PORT=9090 -p 9090:9090 "$IMAGE"
+
+      - name: Ожидание готовности API на PORT=9090
+        run: timeout 60 bash -c 'until curl -sf http://localhost:9090/api/health >/dev/null; do sleep 2; done'
+
+      - name: API отвечает на нестандартном PORT
+        run: |
+          STATUS=$(curl -sf http://localhost:9090/api/health)
+          echo "Ответ: $STATUS"
+          test "$(echo "$STATUS" | jq -r '.status')" = "ok"
+
+      - name: Уборка тестового контейнера
+        if: always()
+        run: docker rm -f port-test

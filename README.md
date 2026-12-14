@@ -149,6 +149,15 @@ docker compose down
 
 Эта же проверка автоматизирована в CI: workflow `docker` (`.github/workflows/docker.yml`) собирает образ, создаёт Тип, записывает Встречу через API, пересоздаёт контейнер и убеждается, что данные на месте. Запускается при изменении `Dockerfile` или `compose.yaml`, а также вручную: Actions → docker → Run workflow.
 
+### Подключение MCP хостинга в OpenCode
+
+Откройте OpenCode из корня проекта. Серверы Render и Railway указаны в [opencode.json](opencode.json).
+Для входа выполните `opencode mcp auth render` или `opencode mcp auth railway` для выбранного хостинга и подтвердите доступ к своему рабочему пространству в браузере. Проверьте подключение в меню `/mcps` в OpenCode.
+OpenCode хранит данные OAuth вне репозитория.
+
+На Render Free база SQLite хранится на временной файловой системе. Данные сбрасываются при перезапуске, новом деплое и засыпании сервиса. При локальном запуске через Docker Compose данные сохраняются в томе `app-data`.
+На Railway для сохранения базы между деплоями подключите том к `/data`, где приложение хранит `calendar.db`.
+
 ---
 
 <details>
