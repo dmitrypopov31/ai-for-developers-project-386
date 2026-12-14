@@ -11,12 +11,13 @@
   "workspaces": [
     "backend",
     "frontend",
-    "packages/api"
+    "packages/api",
+    "e2e"
   ],
   "scripts": {
     "generate": "npm run generate --workspace @call-calendar/backend && npm run generate --workspace @call-calendar/api",
     "lint": "oxlint --deny-warnings",
-    "typecheck": "npm run typecheck --workspace @call-calendar/backend && npm run typecheck --workspace @call-calendar/frontend",
+    "typecheck": "npm run typecheck --workspace @call-calendar/backend && npm run typecheck --workspace @call-calendar/frontend && npm run typecheck --workspace @call-calendar/e2e",
     "test": "npm run test --workspaces --if-present",
     "check": "npm run generate && npm run lint && npm run typecheck && npm run test",
     "dev:backend": "npm run dev --workspace @call-calendar/backend",
