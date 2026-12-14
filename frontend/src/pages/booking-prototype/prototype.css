@@ -1,0 +1,404 @@
+/* PROTOTYPE (вопрос #6) — стили вариантов Страницы записи. Бросовый код. */
+
+.bp-wide {
+  max-width: 72rem;
+}
+
+/* Общие элементы */
+
+.bp-badge {
+  justify-self: start;
+  padding: 0.15rem 0.6rem;
+  border-radius: 999px;
+  border: 1px solid currentColor;
+  font-size: 0.8rem;
+}
+
+.bp-alert {
+  padding: 0.5rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid #dc2626;
+  color: #dc2626;
+}
+
+.bp-muted {
+  color: #6b7280;
+}
+
+.bp-primary {
+  justify-self: start;
+  padding: 0.6rem 1.2rem;
+  border: none;
+  border-radius: 0.5rem;
+  background: #2563eb;
+  color: #fff;
+  cursor: pointer;
+}
+
+.bp-primary:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.bp-back {
+  margin-top: 1rem;
+  padding: 0.5rem 0;
+  border: none;
+  background: none;
+  color: #2563eb;
+  cursor: pointer;
+}
+
+.bp-selected {
+  border-color: #2563eb;
+  box-shadow: inset 0 0 0 1px #2563eb;
+}
+
+.bp-summary {
+  font-weight: 600;
+}
+
+.bp-success {
+  margin-top: 1rem;
+  padding: 1rem 1.5rem;
+  border: 1px solid #16a34a;
+  border-radius: 0.75rem;
+}
+
+.bp-form {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.bp-form label {
+  display: grid;
+  gap: 0.25rem;
+}
+
+.bp-form input {
+  padding: 0.5rem;
+  border: 1px solid #9ca3af;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+}
+
+/* Вариант A: мастер шагов */
+
+.bp-a {
+  margin-top: 1.5rem;
+}
+
+.bp-step {
+  color: #6b7280;
+}
+
+.bp-type-list {
+  display: grid;
+  gap: 0.75rem;
+}
+
+.bp-type-card {
+  display: grid;
+  gap: 0.25rem;
+  padding: 1rem;
+  text-align: left;
+  border: 1px solid #d1d5db;
+  border-radius: 0.75rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bp-type-card:hover {
+  border-color: #2563eb;
+}
+
+.bp-type-title {
+  font-weight: 600;
+}
+
+.bp-type-desc {
+  color: #6b7280;
+}
+
+.bp-days {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bp-day {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.5rem 0.9rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bp-day:hover {
+  border-color: #2563eb;
+}
+
+.bp-day-weekday {
+  color: #6b7280;
+  font-size: 0.8rem;
+  text-transform: uppercase;
+}
+
+.bp-slots {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.bp-slot {
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bp-slot:hover {
+  border-color: #2563eb;
+}
+
+/* Вариант B: трёхпанельный конфигуратор */
+
+.bp-b-layout {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.5rem;
+  margin-top: 1.5rem;
+}
+
+.bp-b-form {
+  grid-column: 1 / -1;
+  border-top: 1px solid #d1d5db;
+  padding-top: 1rem;
+}
+
+.bp-b-pane h2 {
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: #6b7280;
+}
+
+.bp-b-catalog {
+  display: grid;
+  gap: 0.5rem;
+}
+
+.bp-b-type {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bp-b-days {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7rem, 1fr));
+  gap: 0.5rem;
+}
+
+.bp-b-day {
+  display: grid;
+  gap: 0.15rem;
+  padding: 0.5rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Вариант C: дневной календарь */
+
+.bp-c {
+  margin-top: 1.5rem;
+}
+
+.bp-c-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.bp-chip {
+  padding: 0.4rem 0.8rem;
+  border: 1px solid #d1d5db;
+  border-radius: 999px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bp-c-header {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.75rem;
+}
+
+.bp-nav {
+  padding: 0.25rem 0.75rem;
+  border: 1px solid #d1d5db;
+  border-radius: 0.375rem;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.bp-nav:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+.bp-c-date {
+  font-weight: 600;
+}
+
+.bp-c-grid {
+  display: grid;
+  border: 1px solid #d1d5db;
+  border-radius: 0.5rem;
+  overflow: hidden;
+}
+
+.bp-c-row {
+  display: grid;
+  grid-template-columns: 4rem 1fr;
+}
+
+.bp-c-time {
+  padding: 0.1rem 0.5rem 0;
+  color: #6b7280;
+  font-size: 0.8rem;
+  text-align: right;
+  border-right: 1px solid rgba(128, 128, 128, 0.3);
+}
+
+.bp-c-cell {
+  height: 26px;
+  border: none;
+  border-bottom: 1px solid rgba(128, 128, 128, 0.2);
+  background: transparent;
+  cursor: pointer;
+}
+
+.bp-c-cell:hover:not(:disabled) {
+  background: rgba(37, 99, 235, 0.15);
+}
+
+.bp-c-busy {
+  background: rgba(128, 128, 128, 0.45);
+  cursor: not-allowed;
+}
+
+.bp-c-unavailable {
+  background: rgba(128, 128, 128, 0.12);
+  cursor: not-allowed;
+}
+
+.bp-c-cell.bp-selected {
+  background: rgba(37, 99, 235, 0.4);
+}
+
+.bp-c-pick {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 1rem;
+  padding: 0.75rem 1rem;
+  border: 1px solid #2563eb;
+  border-radius: 0.5rem;
+}
+
+/* Модальное окно (вариант C) */
+
+.bp-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 900;
+}
+
+.bp-modal {
+  width: 100%;
+  max-width: 24rem;
+  padding: 1.5rem;
+  border-radius: 0.75rem;
+  background: #fff;
+  color: #213547;
+}
+
+@media (prefers-color-scheme: dark) {
+  .bp-modal {
+    background: #1a1a1a;
+    color: rgba(255, 255, 255, 0.87);
+  }
+}
+
+.bp-modal-actions {
+  display: flex;
+  gap: 1rem;
+  align-items: center;
+}
+
+.bp-ghost {
+  padding: 0.4rem 0;
+  border: none;
+  background: none;
+  color: inherit;
+  text-decoration: underline;
+  cursor: pointer;
+}
+
+/* Плавающий переключатель вариантов */
+
+.bp-switcher {
+  position: fixed;
+  bottom: 1rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.3);
+  z-index: 1000;
+}
+
+.bp-switcher-btn {
+  padding: 0.1rem 0.6rem;
+  border: 1px solid #555;
+  border-radius: 999px;
+  background: none;
+  color: #fff;
+  cursor: pointer;
+}
+
+.bp-switcher-label {
+  font-size: 0.85rem;
+}
