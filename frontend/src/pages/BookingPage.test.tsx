@@ -11,7 +11,7 @@ describe('Страница записи (заглушка)', () => {
       </MemoryRouter>,
     )
 
-    expect(screen.getByText('Страница записи в разработке.')).toBeTruthy()
+    expect(screen.getByText('Страница записи в разработке')).toBeTruthy()
 
     const homeLink = screen.getByRole('link', { name: 'На главную' })
     expect(homeLink.getAttribute('href')).toBe('/')

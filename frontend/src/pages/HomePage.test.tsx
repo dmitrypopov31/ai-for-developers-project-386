@@ -20,7 +20,7 @@ describe('Главная страница', () => {
       screen.getByRole('heading', { level: 1, name: 'Календарь звонков' }),
     ).toBeTruthy()
     expect(
-      screen.getByText('Запишитесь на звонок в удобное время — без регистрации.'),
+      screen.getByText('Запишитесь на звонок в удобное время — без регистрации'),
     ).toBeTruthy()
 
     const bookingLink = screen.getByRole('link', { name: 'Записаться на звонок' })

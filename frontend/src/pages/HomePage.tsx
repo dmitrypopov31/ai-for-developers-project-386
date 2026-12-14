@@ -32,7 +32,7 @@ export default function HomePage() {
     <main className="container">
       <h1>Календарь звонков</h1>
       <p className="subtitle">
-        Запишитесь на звонок в удобное время — без регистрации.
+        Запишитесь на звонок в удобное время — без регистрации
       </p>
       <Link className="cta" to="/booking">
         Записаться на звонок
