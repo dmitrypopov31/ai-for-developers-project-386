@@ -20,4 +20,16 @@ describe('Маршруты приложения', () => {
       screen.getByRole('heading', { level: 1, name: 'Календарь звонков' }),
     ).toBeTruthy()
   })
+
+  it('маршрут /owner открывает страницу Владельца', () => {
+    render(
+      <MemoryRouter initialEntries={['/owner']}>
+        <AppRoutes />
+      </MemoryRouter>,
+    )
+
+    expect(
+      screen.getByRole('heading', { level: 1, name: 'Страница Владельца' }),
+    ).toBeTruthy()
+  })
 })
