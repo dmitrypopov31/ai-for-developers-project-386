@@ -166,4 +166,27 @@ describe('Страница Владельца', () => {
       },
     })
   })
+
+  it('показывает сообщение сервера при ошибке 422 и не обновляет список', async () => {
+    vi.mocked(createMeetingType).mockResolvedValue({
+      error: { message: 'Название обязательно' },
+    })
+
+    render(
+      <MemoryRouter>
+        <OwnerPage />
+      </MemoryRouter>,
+    )
+
+    fireEvent.change(screen.getByLabelText('Название'), {
+      target: { value: 'Знакомство' },
+    })
+    fireEvent.change(screen.getByLabelText('Длительность в минутах'), {
+      target: { value: '30' },
+    })
+    fireEvent.click(screen.getByRole('button', { name: 'Создать' }))
+
+    expect(await screen.findByText('Название обязательно')).toBeTruthy()
+    expect(listMeetingTypes).toHaveBeenCalledTimes(1)
+  })
 })

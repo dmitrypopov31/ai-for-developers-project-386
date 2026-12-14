@@ -17,6 +17,7 @@ export default function OwnerPage() {
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
   const [duration, setDuration] = useState('')
+  const [formError, setFormError] = useState<string | null>(null)
 
   useEffect(() => {
     let cancelled = false
@@ -46,8 +47,12 @@ export default function OwnerPage() {
       durationMinutes: Number.parseInt(duration, 10),
     }
     const { data, error } = await createMeetingType({ body })
-    if (error) return
+    if (error) {
+      setFormError(error.message)
+      return
+    }
     if (data) {
+      setFormError(null)
       setTitle('')
       setDescription('')
       setDuration('')
@@ -85,6 +90,7 @@ export default function OwnerPage() {
             />
           </label>
           <button type="submit">Создать</button>
+          {formError ? <p className="form-error">{formError}</p> : null}
         </form>
       </section>
       <section>
