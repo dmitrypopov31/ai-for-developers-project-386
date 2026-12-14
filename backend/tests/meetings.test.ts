@@ -36,17 +36,15 @@ describe('meetings API', () => {
     createMeeting({ body: { meetingTypeId, start, guestName: 'Мария', guestEmail: 'maria@example.com' } })
 
   it('creates a meeting tomorrow with end computed from the type duration', async () => {
-    const { data: created, response } = await createMeeting(
-      {
-        body: {
-          meetingTypeId: express.id,
-          start: day(15, '09:00:00'),
-          guestName: 'Анна',
-          guestEmail: 'anna@example.com',
-        },
+    const { data: created, response } = await createMeeting({
+      body: {
+        meetingTypeId: express.id,
+        start: day(15, '09:00:00'),
+        guestName: 'Анна',
+        guestEmail: 'anna@example.com',
       },
-      { throwOnError: true },
-    )
+      throwOnError: true,
+    })
 
     expect(response.status).toBe(201)
     expect(created).toEqual({
@@ -77,7 +75,7 @@ describe('meetings API', () => {
 
     it.each(cases)('start date %s returns the expected status', async (_, start, expected) => {
       const { response } = await book(talk.id, start)
-      expect(response.status).toBe(expected)
+      expect(response?.status).toBe(expected)
     })
   })
 
@@ -91,19 +89,19 @@ describe('meetings API', () => {
 
     it.each(cases)('start at %s returns the expected status', async (_, start, meetingTypeId, expected) => {
       const { response } = await book(meetingTypeId, start)
-      expect(response.status).toBe(expected)
+      expect(response?.status).toBe(expected)
     })
   })
 
   it('rejects a start that is not a multiple of 15 minutes', async () => {
     const { response } = await book(talk.id, day(21, '09:07:00'))
-    expect(response.status).toBe(422)
+    expect(response?.status).toBe(422)
   })
 
   it('rejects an unknown meeting type with 404', async () => {
     const { response, error } = await book(999, day(22, '09:00:00'))
 
-    expect(response.status).toBe(404)
+    expect(response?.status).toBe(404)
     expect(error?.message).toContain('Тип встречи')
   })
 
@@ -188,7 +186,7 @@ describe('meetings API', () => {
 
       const { response, error } = await book(talk.id, day(17, '10:30:00'))
 
-      expect(response.status).toBe(409)
+      expect(response?.status).toBe(409)
       expect(error?.message).toBe('Это время уже занято')
     })
 
@@ -197,7 +195,7 @@ describe('meetings API', () => {
 
       const { response } = await book(express.id, day(17, '13:15:00'))
 
-      expect(response.status).toBe(409)
+      expect(response?.status).toBe(409)
     })
 
     it('rejects an overlap between meetings of different types', async () => {
@@ -205,7 +203,7 @@ describe('meetings API', () => {
 
       const { response } = await book(consult.id, day(17, '15:15:00'))
 
-      expect(response.status).toBe(409)
+      expect(response?.status).toBe(409)
     })
 
     it('allows a meeting starting right after an existing one', async () => {
@@ -213,7 +211,7 @@ describe('meetings API', () => {
 
       const { response } = await book(talk.id, day(18, '12:30:00'))
 
-      expect(response.status).toBe(201)
+      expect(response?.status).toBe(201)
     })
 
     it('allows a meeting ending right before an existing one', async () => {
@@ -221,7 +219,7 @@ describe('meetings API', () => {
 
       const { response } = await book(talk.id, day(18, '13:30:00'))
 
-      expect(response.status).toBe(201)
+      expect(response?.status).toBe(201)
     })
   })
 
@@ -232,7 +230,7 @@ describe('meetings API', () => {
         book(talk.id, day(19, '09:00:00')),
       ])
 
-      const statuses = results.map(({ response }) => response.status).sort()
+      const statuses = results.map(({ response }) => response?.status).sort()
       expect(statuses).toEqual([201, 409])
     })
 
@@ -241,7 +239,7 @@ describe('meetings API', () => {
         Array.from({ length: 8 }, () => book(talk.id, day(20, '09:00:00'))),
       )
 
-      const statuses = results.map(({ response }) => response.status).sort()
+      const statuses = results.map(({ response }) => response?.status).sort()
       expect(statuses).toEqual([201, 409, 409, 409, 409, 409, 409, 409])
 
       const meetings = await store.listMeetings()

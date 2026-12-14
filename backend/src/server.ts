@@ -1,4 +1,4 @@
-import Fastify, { type FastifyInstance } from 'fastify'
+import Fastify, { type FastifyError, type FastifyInstance } from 'fastify'
 import { createSqliteStore, type MeetingTypeStore, type NewMeetingType } from './store.ts'
 
 /** Часы: «сейчас». Подставляются тестами для детерминированности. */
@@ -158,7 +158,7 @@ export function buildServer(deps: Partial<ServerDeps> = {}): FastifyInstance {
   server.get('/api/meeting-types', async () => resolved.store.listMeetingTypes())
 
   /** 400 при неразобранном JSON — в единой модели ошибки `{ message }`, а не в стандартной форме Fastify. */
-  server.setErrorHandler((error, _request, reply) => {
+  server.setErrorHandler((error: FastifyError, _request, reply) => {
     if (error.statusCode === 400 && typeof error.code === 'string' && error.code.startsWith('FST_ERR_CTP')) {
       return reply.code(400).send({ message: 'Тело запроса должно быть корректным JSON' })
     }
