@@ -6,6 +6,11 @@ on:
       - '**'
     tags:
       - '**'
+  pull_request:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
 
 jobs:
   check:
