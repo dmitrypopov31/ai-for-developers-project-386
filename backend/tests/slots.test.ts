@@ -138,7 +138,7 @@ describe('GET /api/meeting-types/:id/slots', () => {
         query: { date: '2026-12-14' },
       })
 
-      expect(response.status).toBe(422)
+      expect(response?.status).toBe(422)
       expect((error as { message?: string }).message).toContain('окн')
     })
 
@@ -153,7 +153,7 @@ describe('GET /api/meeting-types/:id/slots', () => {
         query: { date: '2026-12-29' },
       })
 
-      expect(response.status).toBe(422)
+      expect(response?.status).toBe(422)
       expect((error as { message?: string }).message).toContain('окн')
     })
 
@@ -181,7 +181,7 @@ describe('GET /api/meeting-types/:id/slots', () => {
       query: { date: '2026-12-15' },
     })
 
-    expect(response.status).toBe(404)
+    expect(response?.status).toBe(404)
     expect((error as { message?: string }).message).toContain('не найден')
   })
 
@@ -200,7 +200,7 @@ describe('GET /api/meeting-types/:id/slots', () => {
         query: { date },
       })
 
-      expect(response.status).toBe(422)
+      expect(response?.status).toBe(422)
       expect((error as { message?: string }).message).toContain('YYYY-MM-DD')
     })
   })
