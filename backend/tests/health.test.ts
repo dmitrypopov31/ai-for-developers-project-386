@@ -1,12 +1,21 @@
+import { mkdtempSync, rmSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 import { afterAll, describe, expect, it } from 'vitest'
 import { client, health } from '@call-calendar/api'
 import { buildServer } from '../src/server'
+import { createSqliteStore } from '../src/store'
 
 describe('GET /api/health', () => {
-  const server = buildServer()
+  const tmpDir = mkdtempSync(join(tmpdir(), 'call-calendar-health-'))
+  const server = buildServer({
+    store: createSqliteStore(join(tmpDir, 'calendar.db')),
+    now: () => new Date('2026-12-14T12:00:00.000Z'),
+  })
 
   afterAll(async () => {
     await server.close()
+    rmSync(tmpDir, { recursive: true, force: true })
   })
 
   it('responds with HTTP 200 and {"status":"ok"} via the generated SDK', async () => {

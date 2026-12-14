@@ -13,6 +13,9 @@ hk.local.pkl
 # Environment
 .env
 
+# Local SQLite database
+*.db
+
 # Logs
 *.log
 
